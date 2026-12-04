@@ -3,6 +3,7 @@ import type Stripe from "stripe";
 import { getStripe, isStripeConfigured } from "@/lib/stripe";
 import { cookies, headers } from "next/headers";
 import { PixelEvent } from "@/components/meta-pixel";
+import { GoogleAdsPurchase } from "@/components/google-ads-tag";
 import { sendPurchase } from "@/lib/meta/capi";
 
 export const dynamic = "force-dynamic";
@@ -111,6 +112,13 @@ export default async function CheckoutSuccess({
           event="Purchase"
           params={{ value: total / 100, currency: (session.currency ?? "usd").toUpperCase(), kind: session.metadata?.kind }}
           eventId={session.id}
+        />
+      )}
+      {paid && session && (
+        <GoogleAdsPurchase
+          value={total / 100}
+          currency={session.currency ?? "usd"}
+          transactionId={session.id}
         />
       )}
       <div className="confirm">

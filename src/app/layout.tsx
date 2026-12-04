@@ -8,6 +8,7 @@ import { Nav } from "@/components/nav";
 import { Ticker } from "@/components/ticker";
 import { Footer } from "@/components/footer";
 import { MetaPixel } from "@/components/meta-pixel";
+import { GoogleAdsTag } from "@/components/google-ads-tag";
 
 const cormorant = Cormorant_Garamond({
   variable: "--font-cormorant",
@@ -104,6 +105,7 @@ export default function RootLayout({
         <Ticker />
         <SubscribeModal />
         <MetaPixel />
+        <GoogleAdsTag />
       </body>
     </html>
   );
