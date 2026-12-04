@@ -1435,6 +1435,7 @@
 .ts-home svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .ts-home:hover { background: var(--surface-2); }
 .ts-home.is-on { border-color: var(--line); background: var(--surface-2); color: var(--ink); font-weight: 600; }
+.ts-ver { font-family: var(--tl-mono); font-size: 10.5px; color: var(--muted); white-space: nowrap; padding-left: 2px; letter-spacing: 0.01em; cursor: default; }
 .ts-more { position: relative; }
 .ts-menu { position: absolute; right: 0; top: calc(100% + 6px); min-width: 230px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; display: flex; flex-direction: column; z-index: 40; }
 .ts-menu a, .ts-menu button { text-align: left; font: inherit; font-size: 13px; color: var(--ink-2); background: none; border: 0; padding: 8px 10px; border-radius: 8px; cursor: pointer; }
@@ -1458,7 +1459,7 @@
 .ts-tool.is-on .ts-tool__ic svg { stroke: var(--accent); }
 .ts-tool.is-soon .ts-tool__l, .ts-tool.is-soon .ts-tool__ic svg { color: var(--muted); stroke: var(--muted); }
 .ts-view { max-width: 1240px; margin: 0 auto; }
-@media (max-width: 760px) { .ts-tool { flex-basis: 104px; } .ts-brand__t span { display: none; } .ts-home span { display: none; } }
+@media (max-width: 760px) { .ts-tool { flex-basis: 104px; } .ts-brand__t span { display: none; } .ts-home span { display: none; } .ts-ver { display: none; } }
 
 /* numbered dot used in page headings/cards */
 .tl .cr-n { width: 20px; height: 20px; border-radius: 50%; background: var(--ink); color: var(--bg); font-family: var(--tl-mono); font-size: 10.5px; font-weight: 700; display: inline-grid; place-items: center; margin-right: 8px; vertical-align: middle; }

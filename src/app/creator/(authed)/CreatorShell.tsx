@@ -5,6 +5,15 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { studio } from "@/studio.config";
 import type { ToolId } from "@/lib/creator/studio-types";
+import { STUDIO_VERSION, STUDIO_UPDATED } from "@/lib/creator/studio-version";
+
+// "2026-12-03" -> "Dec 3" without Date(), which would shift the day across
+// time zones. Empty/malformed dates render nothing.
+const VER_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function updatedLabel(iso: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso);
+  return m ? `${VER_MONTHS[Number(m[2]) - 1]} ${Number(m[3])}` : "";
+}
 
 /*
   The creator studio shell: a top sequence. Nine numbered tools run left to
@@ -130,6 +139,11 @@ export default function CreatorShell({ children, fontClass, counts }: { children
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" /></svg>
               )}
             </button>
+            {STUDIO_UPDATED && (
+              <span className="ts-ver" title={`Studio ${STUDIO_VERSION}`}>
+                Studio · updated {updatedLabel(STUDIO_UPDATED)}
+              </span>
+            )}
           </div>
           <nav className="ts-seq" ref={seqRef} aria-label="The tools, in order">
             {VISIBLE.map((t) => {
