@@ -177,6 +177,22 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .wall-copy p.body{color:var(--muted); font-size:1.05rem; margin:18px 0 0; max-width:46ch}
 .wall-actions{margin-top:24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center}
 .wall-actions .priv{font-size:12px; color:var(--faint)}
+
+/* hero offer card */
+.hero-grid{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(28px,5vw,72px); align-items:end}
+@media(max-width:900px){ .hero-grid{grid-template-columns:1fr; gap:26px} .hero{align-items:flex-start} .hero-inner{padding-top:110px; padding-bottom:40px} }
+.offer-card{background:rgba(10,11,11,.62); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(199,163,86,.35); border-radius:6px; padding:clamp(20px,2.6vw,30px); box-shadow:0 40px 80px rgba(0,0,0,.5)}
+.offer-card .eyebrow{display:block}
+.offer-card .lead{font-family:var(--serif); font-size:clamp(1.35rem,2.2vw,1.7rem); line-height:1.2; margin:10px 0 0; color:var(--cream)}
+.offer-card .sizes{margin-top:18px}
+.offer-card .size{padding:12px 2px}
+.offer-card .size .name{font-size:1.3rem}
+.offer-card .size .price{font-size:1.2rem}
+.offer-card .offer-cta{margin-top:18px}
+.offer-card .ship{margin-top:12px; font-size:12px}
+.offer-card .fact{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
+.offer-card .fact b{color:var(--gold-soft); font-weight:500}
+@media(max-width:900px){ .hero h1{font-size:clamp(2.6rem,12vw,4rem)} .hero p.lede{font-size:1rem} }
 </style>
 </head>
 <body>
@@ -201,13 +217,35 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     Maroon Lake · <b>Colorado</b>
   </div>
   <div class="hero-inner">
-    <div class="wrap">
-      <span class="eyebrow">New release · Signed, limited edition</span>
-      <h1>The Bells,<br>at <span class="serif-it">first light.</span></h1>
-      <p class="lede">Two minutes of alpenglow on the most photographed peaks in Colorado — held still, in large format, for your wall.</p>
-      <div class="hero-cta">
-        <a href="#the-print" class="btn btn-gold">Bring it home →</a>
-        <div class="price-line">Archival prints <b>from $225</b>, signed &amp; numbered</div>
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">New release · Signed, limited edition</span>
+        <h1>The Bells,<br>at <span class="serif-it">first light.</span></h1>
+        <p class="lede">Two minutes of alpenglow on the most photographed peaks in Colorado — held still, in large format, for your wall.</p>
+      </div>
+      <div class="offer-card" id="the-print">
+        <span class="eyebrow">Maroon Lake, Daybreak · Edition of 150</span>
+        <p class="lead">Archival pigment print on cotton rag, hand-signed and numbered. Printed to order in Colorado.</p>
+        <div class="sizes" role="list">
+          <div class="size" role="listitem">
+            <div><span class="name">Studio</span><span class="dim">16 × 24 in</span></div>
+            <div class="price">$225</div>
+          </div>
+          <div class="size feature" role="listitem">
+            <div><span class="name">Gallery</span><span class="dim">24 × 36 in · most chosen</span></div>
+            <div class="price">$425</div>
+          </div>
+          <div class="size" role="listitem">
+            <div><span class="name">Grand</span><span class="dim">40 × 60 in</span></div>
+            <div class="price">$950</div>
+          </div>
+        </div>
+        <div class="offer-cta">
+          <a href="#" class="btn btn-gold" id="heroOrder">Order the Gallery size →</a>
+          <a href="#your-wall" class="btn btn-ghost">See it on your wall</a>
+        </div>
+        <p class="ship"><b>Ships in 7–10 days from Boulder.</b> Flat, protected, and signed. Love it or return it within 30 days.</p>
+        <div class="fact"><span><b>Archival</b> 100+ yr</span><span><b>Signed</b> &amp; numbered</span><span><b>Made</b> to order</span></div>
       </div>
     </div>
   </div>
@@ -250,55 +288,12 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
         <div class="cap"><div class="t">Lone Pine, Quiet Drift</div><div class="l">Red Mountain Pass · Colorado</div></div>
       </a>
     </div>
-    <div class="scrollcue">↓ &nbsp; The featured print &nbsp; ↓</div>
+    <div class="scrollcue">↓ &nbsp; See it on your wall &nbsp; ↓</div>
   </div>
 </section>
-
-<!-- THE PRINT -->
-<section class="band" id="the-print">
-  <div class="wrap">
-    <div class="offer">
-      <div class="frame">
-        <div class="mat">
-          <img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=80&w=1400&auto=format&fit=crop" alt="Maroon Bells fine-art print, matted and framed">
-        </div>
-        <div class="plate">Maroon Lake, Daybreak<span>Robert Castellino · Edition of 150</span></div>
-      </div>
-      <div class="offer-copy">
-        <span class="eyebrow">The print</span>
-        <div class="rule"></div>
-        <h2 class="section-head" style="margin-top:16px; font-size:clamp(2rem,4vw,3rem)">One frame. Fifty-two&nbsp;seconds of&nbsp;light.</h2>
-        <p class="body">Printed to order on archival cotton rag with pigment inks rated to outlast all of us — rich blacks in the spruce, every ember of alpenglow on the snow. Hand-signed and numbered, shipped flat and protected from the studio in Boulder.</p>
-
-        <div class="sizes" role="list">
-          <div class="size" role="listitem">
-            <div><span class="name">Studio</span><span class="dim">16 × 24 in</span></div>
-            <div class="price">$225</div>
-          </div>
-          <div class="size feature" role="listitem">
-            <div><span class="name">Gallery</span><span class="dim">24 × 36 in · most chosen</span></div>
-            <div class="price">$425</div>
-          </div>
-          <div class="size" role="listitem">
-            <div><span class="name">Grand</span><span class="dim">40 × 60 in</span></div>
-            <div class="price">$950</div>
-          </div>
-        </div>
-        <span class="pill-note">Sample pricing — set your own</span>
-
-        <div class="offer-cta">
-          <a href="#" class="btn btn-gold">Order this print →</a>
-          <a href="#" class="btn btn-ghost">Add framing</a>
-        </div>
-        <p class="ship"><b>Printed to order in Colorado.</b> Ships in 7–10 days · 100% satisfaction, return within 30 days.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
 
 <!-- YOUR WALL -->
-<section class="band" id="your-wall" style="padding-top:0">
+<section class="band" id="your-wall">
   <div class="wrap">
     <div class="wall">
       <div>
@@ -388,11 +383,12 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     pos.x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width-d.dx)); pos.y=Math.min(.98,Math.max(.02,(e.clientY-r.top)/r.height-d.dy)); render(); });
   art.addEventListener('pointerup',function(){d=null;}); art.addEventListener('pointercancel',function(){d=null;});
   // the size rows in The Print also drive the wall preview
+  var heroOrder=document.getElementById('heroOrder');
+  function syncRows(){ document.querySelectorAll('#the-print .size').forEach(function(r){ r.classList.toggle('feature', r.querySelector('.name').textContent===size.n); }); if(heroOrder) heroOrder.textContent='Order the '+size.n+' size →'; }
   document.querySelectorAll('#the-print .size').forEach(function(row,i){
-    row.addEventListener('click',function(){ var chip=sizes.querySelectorAll('.chip')[i]; if(chip) chip.click();
-      document.querySelectorAll('#the-print .size').forEach(function(r){r.classList.remove('feature');}); row.classList.add('feature');
-      document.getElementById('your-wall').scrollIntoView({behavior:'smooth',block:'start'}); });
+    row.addEventListener('click',function(){ var chip=sizes.querySelectorAll('.chip')[i]; if(chip) chip.click(); });
   });
+  sizes.addEventListener('click',syncRows);
   render();
 })();
 </script>
