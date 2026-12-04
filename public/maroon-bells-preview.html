@@ -91,11 +91,6 @@ section.band{padding:clamp(72px,11vw,140px) 0}
 /* the print — offer */
 .offer{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(32px,5vw,72px); align-items:center}
 @media(max-width:900px){ .offer{grid-template-columns:1fr} }
-.frame{background:#07201e; padding:min(5vw,42px); border-radius:4px; box-shadow:0 40px 80px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.04); position:relative}
-.frame .mat{background:#efe9dd; padding:min(4.5vw,34px); border-radius:2px; box-shadow:inset 0 2px 10px rgba(0,0,0,.12)}
-.frame .mat img{border-radius:1px; box-shadow:0 2px 14px rgba(0,0,0,.35)}
-.frame .plate{margin-top:14px; text-align:center; font-family:var(--serif); font-style:italic; color:#2a2620; font-size:15px}
-.frame .plate span{display:block; font-family:var(--sans); font-style:normal; font-size:9.5px; letter-spacing:.22em; text-transform:uppercase; color:#8a8172; margin-top:4px}
 
 .offer-copy p.body{color:var(--muted); font-size:1.05rem; margin:18px 0 0; max-width:46ch}
 .sizes{margin:28px 0 0; border-top:1px solid var(--line)}
@@ -204,6 +199,20 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .wall-hint{font-size:12px; color:#1a1405; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); font-weight:700; padding:9px 14px}
 .wall-hint.off{display:none}
 @media(max-width:600px){ .wall-badge{font-size:11px; padding:10px 14px} }
+
+/* resize handles: shown once the print has been placed; dragging a corner re-scales (and updates the wall width) */
+.wall-handle{position:absolute; width:18px; height:18px; border-radius:50%; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); border:2px solid #0a0b0b; box-shadow:0 2px 8px rgba(0,0,0,.6); display:none; z-index:4; touch-action:none}
+.wall-art.placed .wall-handle{display:block; animation:handlePop .5s ease-out}
+@keyframes handlePop{0%{transform:scale(.2)} 70%{transform:scale(1.25)} 100%{transform:scale(1)}}
+.wall-handle.tl{left:-9px; top:-9px; cursor:nwse-resize}
+.wall-handle.tr{right:-9px; top:-9px; cursor:nesw-resize}
+.wall-handle.bl{left:-9px; bottom:-9px; cursor:nesw-resize}
+.wall-handle.br{right:-9px; bottom:-9px; cursor:nwse-resize}
+.wall-art.placed{outline:1px solid rgba(199,163,86,.7); outline-offset:0}
+.wall-sizehint{position:absolute; left:50%; top:calc(100% + 10px); transform:translateX(-50%); display:none; white-space:nowrap; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#1a1405; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); padding:7px 12px; border-radius:999px; font-weight:700; pointer-events:none}
+.wall-art.placed .wall-sizehint{display:block}
+.wall-art.resizing .wall-sizehint{display:block}
+@media(max-width:600px){ .wall-handle{width:24px; height:24px} .wall-handle.tl{left:-12px; top:-12px} .wall-handle.tr{right:-12px; top:-12px} .wall-handle.bl{left:-12px; bottom:-12px} .wall-handle.br{right:-12px; bottom:-12px} }
 </style>
 </head>
 <body>
@@ -286,7 +295,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
           </div>
           <div class="wall-scene" id="wallScene">
             <img class="room" id="wallRoom" alt="Your room">
-            <div class="wall-art cue" id="wallArt"><span class="wall-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>Drag me</span><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
+            <div class="wall-art cue" id="wallArt"><span class="wall-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>Drag me</span><span class="wall-handle tl" data-h="tl"></span><span class="wall-handle tr" data-h="tr"></span><span class="wall-handle bl" data-h="bl"></span><span class="wall-handle br" data-h="br"></span><span class="wall-sizehint" id="wallSizeHint">Drag a corner to resize · wall ≈ 12 ft</span><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
             <div class="wall-hint" id="wallHint">Touch and drag the print to where it would hang</div>
           </div>
           <input type="file" id="wallFile" accept="image/*" capture="environment" hidden>
@@ -345,7 +354,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     if(!f||!/^image\//.test(f.type)) return;
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(f);
-    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); document.getElementById('wallHint').classList.remove('off'); render(); };
+    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); art.classList.remove('placed'); document.getElementById('wallHint').classList.remove('off'); render(); };
     room.src=url;
   }
   drop.addEventListener('click',function(){file.click();});
@@ -362,7 +371,19 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
   art.addEventListener('pointerdown',function(e){ var r=scene.getBoundingClientRect(); d={dx:(e.clientX-r.left)/r.width-pos.x, dy:(e.clientY-r.top)/r.height-pos.y}; art.setPointerCapture(e.pointerId); });
   art.addEventListener('pointermove',function(e){ if(!d) return; art.classList.remove('cue'); document.getElementById('wallHint').classList.add('off'); var r=scene.getBoundingClientRect();
     pos.x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width-d.dx)); pos.y=Math.min(.98,Math.max(.02,(e.clientY-r.top)/r.height-d.dy)); render(); });
-  art.addEventListener('pointerup',function(){d=null;}); art.addEventListener('pointercancel',function(){d=null;});
+  art.addEventListener('pointerup',function(){ if(d){ art.classList.add('placed'); } d=null; }); art.addEventListener('pointercancel',function(){d=null;});
+  // corner handles: dragging a corner changes the print's apparent size, which really means the wall is a different width
+  var rz=null, sizeHint=document.getElementById('wallSizeHint');
+  function hintText(){ var v=parseFloat(ft.value); sizeHint.textContent='Drag a corner to resize · wall ≈ '+(v%1?v.toFixed(1):v)+' ft'; }
+  art.querySelectorAll('.wall-handle').forEach(function(hd){
+    hd.addEventListener('pointerdown',function(e){ e.stopPropagation(); var r=scene.getBoundingClientRect(); var a=art.getBoundingClientRect();
+      rz={cx:a.left+a.width/2, cy:a.top+a.height/2, sw:r.width, startDist:Math.hypot(e.clientX-(a.left+a.width/2), e.clientY-(a.top+a.height/2)), startFt:parseFloat(ft.value)};
+      art.classList.add('resizing'); hd.setPointerCapture(e.pointerId); });
+    hd.addEventListener('pointermove',function(e){ if(!rz) return; var dist=Math.hypot(e.clientX-rz.cx, e.clientY-rz.cy); var k=Math.max(.2, dist/rz.startDist);
+      var nft=Math.min(30, Math.max(4, rz.startFt/k)); ft.value=(Math.round(nft*2)/2); render(); hintText(); });
+    hd.addEventListener('pointerup',function(){ rz=null; art.classList.remove('resizing'); }); hd.addEventListener('pointercancel',function(){ rz=null; art.classList.remove('resizing'); });
+  });
+  ft.addEventListener('input',hintText);
   // the size rows in The Print also drive the wall preview
   var heroOrder=document.getElementById('heroOrder');
   function syncRows(){ document.querySelectorAll('#the-print .size').forEach(function(r){ r.classList.toggle('feature', r.querySelector('.name').textContent===size.n); }); if(heroOrder) heroOrder.textContent='Order the '+size.n+' size →'; }
