@@ -213,6 +213,15 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .wall-art.placed .wall-sizehint{display:block}
 .wall-art.resizing .wall-sizehint{display:block}
 @media(max-width:600px){ .wall-handle{width:24px; height:24px} .wall-handle.tl{left:-12px; top:-12px} .wall-handle.tr{right:-12px; top:-12px} .wall-handle.bl{left:-12px; bottom:-12px} .wall-handle.br{right:-12px; bottom:-12px} }
+
+/* done / adjust */
+.wall-done{position:absolute; right:14px; top:12px; z-index:5; display:none; padding:11px 18px; border-radius:999px; border:0; cursor:pointer; font-family:var(--sans); font-size:12px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#1a1405; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); box-shadow:0 8px 24px rgba(0,0,0,.5)}
+.wall-scene.placed .wall-done{display:inline-flex; animation:handlePop .45s ease-out}
+.wall-adjust{position:absolute; right:14px; top:12px; z-index:5; display:none; padding:10px 16px; border-radius:999px; cursor:pointer; font-family:var(--sans); font-size:11px; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:var(--cream); background:rgba(8,9,9,.55); border:1px solid rgba(236,230,218,.35); backdrop-filter:blur(4px)}
+.wall-scene.done .wall-adjust{display:inline-flex}
+.wall-scene.done .wall-art{outline:none; cursor:default}
+.wall-scene.done .wall-handle, .wall-scene.done .wall-sizehint, .wall-scene.done .wall-badge, .wall-scene.done .wall-hint{display:none !important}
+.wall-scene.done .wall-art.placed{outline:none}
 </style>
 </head>
 <body>
@@ -297,6 +306,8 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
             <img class="room" id="wallRoom" alt="Your room">
             <div class="wall-art cue" id="wallArt"><span class="wall-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>Drag me</span><span class="wall-handle tl" data-h="tl"></span><span class="wall-handle tr" data-h="tr"></span><span class="wall-handle bl" data-h="bl"></span><span class="wall-handle br" data-h="br"></span><span class="wall-sizehint" id="wallSizeHint">Drag a corner to resize · wall ≈ 12 ft</span><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
             <div class="wall-hint" id="wallHint">Touch and drag the print to where it would hang</div>
+            <button type="button" class="wall-done" id="wallDone">Done ✓</button>
+            <button type="button" class="wall-adjust" id="wallAdjust">Adjust</button>
           </div>
           <input type="file" id="wallFile" accept="image/*" capture="environment" hidden>
         </div>
@@ -354,7 +365,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     if(!f||!/^image\//.test(f.type)) return;
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(f);
-    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); art.classList.remove('placed'); document.getElementById('wallHint').classList.remove('off'); render(); };
+    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); art.classList.remove('placed'); scene.classList.remove('placed','done'); document.getElementById('wallHint').classList.remove('off'); render(); };
     room.src=url;
   }
   drop.addEventListener('click',function(){file.click();});
@@ -368,10 +379,10 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     size={w:+b.dataset.w,h:+b.dataset.h,n:b.dataset.n}; render();
   });
   var d=null;
-  art.addEventListener('pointerdown',function(e){ var r=scene.getBoundingClientRect(); d={dx:(e.clientX-r.left)/r.width-pos.x, dy:(e.clientY-r.top)/r.height-pos.y}; art.setPointerCapture(e.pointerId); });
+  art.addEventListener('pointerdown',function(e){ if(scene.classList.contains('done')) return; var r=scene.getBoundingClientRect(); d={dx:(e.clientX-r.left)/r.width-pos.x, dy:(e.clientY-r.top)/r.height-pos.y}; art.setPointerCapture(e.pointerId); });
   art.addEventListener('pointermove',function(e){ if(!d) return; art.classList.remove('cue'); document.getElementById('wallHint').classList.add('off'); var r=scene.getBoundingClientRect();
     pos.x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width-d.dx)); pos.y=Math.min(.98,Math.max(.02,(e.clientY-r.top)/r.height-d.dy)); render(); });
-  art.addEventListener('pointerup',function(){ if(d){ art.classList.add('placed'); } d=null; }); art.addEventListener('pointercancel',function(){d=null;});
+  art.addEventListener('pointerup',function(){ if(d){ art.classList.add('placed'); scene.classList.add('placed'); } d=null; }); art.addEventListener('pointercancel',function(){d=null;});
   // corner handles: dragging a corner changes the print's apparent size, which really means the wall is a different width
   var rz=null, sizeHint=document.getElementById('wallSizeHint');
   function hintText(){ var v=parseFloat(ft.value); sizeHint.textContent='Drag a corner to resize · wall ≈ '+(v%1?v.toFixed(1):v)+' ft'; }
@@ -384,6 +395,9 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     hd.addEventListener('pointerup',function(){ rz=null; art.classList.remove('resizing'); }); hd.addEventListener('pointercancel',function(){ rz=null; art.classList.remove('resizing'); });
   });
   ft.addEventListener('input',hintText);
+  var doneBtn=document.getElementById('wallDone'), adjBtn=document.getElementById('wallAdjust');
+  doneBtn.addEventListener('click',function(){ scene.classList.add('done'); scene.classList.remove('placed'); });
+  adjBtn.addEventListener('click',function(){ scene.classList.remove('done'); scene.classList.add('placed'); art.classList.add('placed'); });
   // the size rows in The Print also drive the wall preview
   var heroOrder=document.getElementById('heroOrder');
   function syncRows(){ document.querySelectorAll('#the-print .size').forEach(function(r){ r.classList.toggle('feature', r.querySelector('.name').textContent===size.n); }); if(heroOrder) heroOrder.textContent='Order the '+size.n+' size →'; }
