@@ -109,7 +109,8 @@ section.band{padding:clamp(72px,11vw,140px) 0}
 /* story */
 .story{display:grid; grid-template-columns:.8fr 1.2fr; gap:clamp(28px,5vw,64px); align-items:center}
 @media(max-width:900px){ .story{grid-template-columns:1fr} }
-.portrait{border-radius:3px; filter:saturate(.92) brightness(.95); box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.portrait{border-radius:3px; width:100%; aspect-ratio:4/5; object-fit:cover; object-position:28% center; filter:saturate(.95) brightness(.96); box-shadow:0 30px 60px rgba(0,0,0,.5)}
+@media(max-width:900px){ .portrait{aspect-ratio:3/2; object-position:20% center} }
 .story-copy .q{font-family:var(--serif); font-size:clamp(1.5rem,3vw,2.15rem); line-height:1.3; color:var(--cream); margin:16px 0 0}
 .story-copy p{color:var(--muted); margin:18px 0 0; max-width:54ch}
 .sig{margin-top:22px; font-family:var(--serif); font-style:italic; font-size:1.4rem; color:var(--gold-soft)}
@@ -474,7 +475,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 <section class="band" id="story" style="background:var(--panel)">
   <div class="wrap">
     <div class="story">
-      <img class="portrait" src="https://images.unsplash.com/photo-1524429656589-6633a470097c?fm=jpg&q=80&w=1100&auto=format&fit=crop" alt="Dawn over a Colorado mountain lake">
+      <img class="portrait" src="/assets/portrait-flatirons.jpg" alt="Robert Castellino at the tripod below the Flatirons, Boulder, at sunset">
       <div class="story-copy">
         <span class="eyebrow muted">A field note</span>
         <div class="q">“The Bells are not subtle. The light that reaches them, for about fifty-two seconds a morning, is.”</div>
