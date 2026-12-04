@@ -193,6 +193,17 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .offer-card .fact{display:flex; flex-wrap:wrap; gap:6px 18px; margin-top:14px; font-size:10.5px; letter-spacing:.16em; text-transform:uppercase; color:var(--faint)}
 .offer-card .fact b{color:var(--gold-soft); font-weight:500}
 @media(max-width:900px){ .hero h1{font-size:clamp(2.6rem,12vw,4rem)} .hero p.lede{font-size:1rem; color:#f1ebdf; text-shadow:0 1px 3px rgba(0,0,0,.9), 0 2px 24px rgba(0,0,0,.8)} .hero-grad{background:linear-gradient(180deg, rgba(8,9,9,.72) 0%, rgba(8,9,9,.42) 38%, rgba(8,9,9,.55) 60%, rgba(8,9,9,.94) 100%)} }
+
+/* drag cue: gold badge on the print + pulsing outline until first drag */
+.wall-art.cue{outline:2px solid var(--gold); outline-offset:6px; animation:cuePulse 1.6s ease-in-out infinite}
+@keyframes cuePulse{0%,100%{outline-offset:6px; outline-color:rgba(199,163,86,.95)} 50%{outline-offset:14px; outline-color:rgba(199,163,86,.25)}}
+.wall-badge{position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); display:none; align-items:center; gap:10px; padding:12px 18px; border-radius:999px; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); color:#1a1405; font-family:var(--sans); font-size:13px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; box-shadow:0 10px 30px rgba(0,0,0,.55); pointer-events:none; white-space:nowrap; z-index:3}
+.wall-badge svg{width:18px; height:18px}
+.wall-art.cue .wall-badge{display:inline-flex; animation:badgeNudge 1.6s ease-in-out infinite}
+@keyframes badgeNudge{0%,100%{transform:translate(-50%,-50%)} 25%{transform:translate(calc(-50% - 10px),-50%)} 75%{transform:translate(calc(-50% + 10px),-50%)}}
+.wall-hint{font-size:12px; color:#1a1405; background:linear-gradient(180deg,var(--gold-soft),var(--gold)); font-weight:700; padding:9px 14px}
+.wall-hint.off{display:none}
+@media(max-width:600px){ .wall-badge{font-size:11px; padding:10px 14px} }
 </style>
 </head>
 <body>
@@ -305,8 +316,8 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
           </div>
           <div class="wall-scene" id="wallScene">
             <img class="room" id="wallRoom" alt="Your room">
-            <div class="wall-art" id="wallArt"><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
-            <div class="wall-hint">Drag the print where it would hang</div>
+            <div class="wall-art cue" id="wallArt"><span class="wall-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></svg>Drag me</span><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
+            <div class="wall-hint" id="wallHint">Touch and drag the print to where it would hang</div>
           </div>
           <input type="file" id="wallFile" accept="image/*" capture="environment" hidden>
         </div>
@@ -364,7 +375,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     if(!f||!/^image\//.test(f.type)) return;
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(f);
-    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; render(); };
+    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); document.getElementById('wallHint').classList.remove('off'); render(); };
     room.src=url;
   }
   drop.addEventListener('click',function(){file.click();});
@@ -379,7 +390,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
   });
   var d=null;
   art.addEventListener('pointerdown',function(e){ var r=scene.getBoundingClientRect(); d={dx:(e.clientX-r.left)/r.width-pos.x, dy:(e.clientY-r.top)/r.height-pos.y}; art.setPointerCapture(e.pointerId); });
-  art.addEventListener('pointermove',function(e){ if(!d) return; var r=scene.getBoundingClientRect();
+  art.addEventListener('pointermove',function(e){ if(!d) return; art.classList.remove('cue'); document.getElementById('wallHint').classList.add('off'); var r=scene.getBoundingClientRect();
     pos.x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width-d.dx)); pos.y=Math.min(.98,Math.max(.02,(e.clientY-r.top)/r.height-d.dy)); render(); });
   art.addEventListener('pointerup',function(){d=null;}); art.addEventListener('pointercancel',function(){d=null;});
   // the size rows in The Print also drive the wall preview
