@@ -146,6 +146,37 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .foot .logo{font-size:19px}
 .foot small{color:var(--faint); font-size:11.5px; letter-spacing:.04em}
 .foot-links{display:flex; gap:22px; font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--muted)}
+
+/* your wall */
+.wall{display:grid; grid-template-columns:1.1fr .9fr; gap:clamp(28px,5vw,64px); align-items:start}
+@media(max-width:900px){ .wall{grid-template-columns:1fr} }
+.wall-stage{position:relative; border-radius:4px; overflow:hidden; background:var(--panel-2); box-shadow:0 40px 80px rgba(0,0,0,.5), inset 0 0 0 1px rgba(255,255,255,.04)}
+.wall-drop{aspect-ratio:4/3; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; text-align:center; padding:40px 28px; cursor:pointer; border:1px dashed rgba(199,163,86,.45); border-radius:4px; transition:border-color .2s, background .2s}
+.wall-drop:hover{border-color:var(--gold); background:rgba(199,163,86,.05)}
+.wall-drop svg{color:var(--gold)}
+.wall-drop .t{font-family:var(--serif); font-size:1.7rem; color:var(--cream)}
+.wall-drop .s{font-size:12px; color:var(--muted); max-width:36ch; line-height:1.6}
+.wall-scene{position:relative; display:none; width:100%}
+.wall-scene.on{display:block}
+.wall-scene img.room{width:100%; height:auto; display:block}
+.wall-art{position:absolute; transform:translate(-50%,-50%); background:#07201e; box-shadow:0 2px 3px rgba(0,0,0,.35), 0 22px 40px -10px rgba(0,0,0,.6); cursor:grab; touch-action:none; user-select:none}
+.wall-art:active{cursor:grabbing}
+.wall-art .m{background:#efe9dd; width:100%; height:100%; box-sizing:border-box}
+.wall-art img{width:100%; height:100%; object-fit:cover; display:block; pointer-events:none}
+.wall-hint{position:absolute; left:14px; bottom:12px; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:rgba(236,230,218,.75); background:rgba(8,9,9,.55); backdrop-filter:blur(4px); padding:6px 10px; border-radius:999px; pointer-events:none}
+.wall-ctl{margin-top:22px}
+.wall-ctl .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.chip{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); padding:8px 14px; border:1px solid var(--line); border-radius:999px; background:transparent; cursor:pointer; font-family:var(--sans)}
+.chip:hover{color:var(--cream); border-color:var(--muted)}
+.chip.on{color:var(--gold-soft); border-color:var(--gold)}
+.wall-ft{margin-top:22px}
+.wall-ft label{display:flex; justify-content:space-between; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted)}
+.wall-ft label b{color:var(--gold-soft); font-weight:600}
+.wall-ft input[type=range]{width:100%; margin-top:10px; accent-color:var(--gold)}
+.wall-ft .fine{font-size:12px; color:var(--faint); margin-top:8px}
+.wall-copy p.body{color:var(--muted); font-size:1.05rem; margin:18px 0 0; max-width:46ch}
+.wall-actions{margin-top:24px; display:flex; flex-wrap:wrap; gap:12px; align-items:center}
+.wall-actions .priv{font-size:12px; color:var(--faint)}
 </style>
 </head>
 <body>
@@ -154,7 +185,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
   <div class="top-inner">
     <div class="logo"><span class="star">✦</span> Robert <b>Castellino</b></div>
     <nav class="top-nav">
-      <a href="#">Gallery</a><a href="#the-print">The Print</a><a href="#story">The Story</a><a href="#">Contact</a>
+      <a href="#">Gallery</a><a href="#the-print">The Print</a><a href="#your-wall">Your Wall</a><a href="#story">The Story</a><a href="#">Contact</a>
     </nav>
     <a href="#the-print" class="btn btn-ghost" style="padding:11px 20px">Order a print</a>
   </div>
@@ -264,6 +295,107 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     </div>
   </div>
 </section>
+
+
+<!-- YOUR WALL -->
+<section class="band" id="your-wall" style="padding-top:0">
+  <div class="wrap">
+    <div class="wall">
+      <div>
+        <div class="wall-stage">
+          <div class="wall-drop" id="wallDrop" role="button" tabindex="0">
+            <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"><path d="M4 7h3l2-2h6l2 2h3v12H4z"/><circle cx="12" cy="13" r="3.6"/></svg>
+            <div class="t">Add a photo of your wall</div>
+            <div class="s">Take one now or choose from your photos. It stays on your phone or computer and is never uploaded.</div>
+          </div>
+          <div class="wall-scene" id="wallScene">
+            <img class="room" id="wallRoom" alt="Your room">
+            <div class="wall-art" id="wallArt"><div class="m" id="wallMat"><img src="https://images.unsplash.com/photo-1551413514-a5c4b1e904fc?fm=jpg&q=70&w=900&auto=format&fit=crop" alt="Maroon Lake, Daybreak, framed"></div></div>
+            <div class="wall-hint">Drag the print where it would hang</div>
+          </div>
+          <input type="file" id="wallFile" accept="image/*" capture="environment" hidden>
+        </div>
+      </div>
+      <div class="wall-copy">
+        <span class="eyebrow">See it on your wall</span>
+        <div class="rule"></div>
+        <h2 class="section-head" style="margin-top:16px; font-size:clamp(2rem,4vw,3rem)">Your room. <span class="serif-it">To scale.</span></h2>
+        <p class="body">Photograph the wall where it would hang. Tell us roughly how wide that wall is, and the print appears at its true size in a museum mat and frame. Drag it into place, then switch sizes to compare.</p>
+        <div class="wall-ctl">
+          <span class="eyebrow muted">Size</span>
+          <div class="chips" id="wallSizes">
+            <button class="chip" data-w="16" data-h="24" data-n="Studio">Studio · 16 × 24</button>
+            <button class="chip on" data-w="24" data-h="36" data-n="Gallery">Gallery · 24 × 36</button>
+            <button class="chip" data-w="40" data-h="60" data-n="Grand">Grand · 40 × 60</button>
+          </div>
+        </div>
+        <div class="wall-ft">
+          <label><span>How wide is this wall?</span><b id="wallFtOut">12 ft</b></label>
+          <input type="range" id="wallFt" min="4" max="30" step="0.5" value="12">
+          <div class="fine">A standard sofa is about 7 ft. A doorway is about 3 ft. Close is good enough.</div>
+        </div>
+        <div class="wall-actions">
+          <a href="#the-print" class="btn btn-gold" id="wallOrder">Order the Gallery size →</a>
+          <button class="btn btn-ghost" id="wallChange" type="button" style="display:none">Change photo</button>
+          <span class="priv">Nothing is uploaded. The photo never leaves your device.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+(function(){
+  var FRAME_IN=1.2, MAT_IN=3;
+  var file=document.getElementById('wallFile'), drop=document.getElementById('wallDrop'), scene=document.getElementById('wallScene'),
+      room=document.getElementById('wallRoom'), art=document.getElementById('wallArt'), mat=document.getElementById('wallMat'),
+      ft=document.getElementById('wallFt'), ftOut=document.getElementById('wallFtOut'), sizes=document.getElementById('wallSizes'),
+      order=document.getElementById('wallOrder'), change=document.getElementById('wallChange');
+  var size={w:24,h:36,n:'Gallery'}, pos={x:.5,y:.42}, url=null;
+
+  function render(){
+    var wallIn=Math.max(4,parseFloat(ft.value))*12;
+    var tw=size.w+2*(FRAME_IN+MAT_IN), th=size.h+2*(FRAME_IN+MAT_IN);
+    var pct=Math.min(95,(tw/wallIn)*100);
+    art.style.width=pct+'%';
+    art.style.aspectRatio=tw+' / '+th;
+    art.style.padding=(FRAME_IN/tw*100)+'%';
+    mat.style.padding=(MAT_IN/tw*100)+'%';
+    art.style.left=(pos.x*100)+'%'; art.style.top=(pos.y*100)+'%';
+    ftOut.textContent=(parseFloat(ft.value)%1?parseFloat(ft.value).toFixed(1):parseInt(ft.value,10))+' ft';
+    order.textContent='Order the '+size.n+' size →';
+  }
+  function pick(f){
+    if(!f||!/^image\//.test(f.type)) return;
+    if(url) URL.revokeObjectURL(url);
+    url=URL.createObjectURL(f);
+    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; render(); };
+    room.src=url;
+  }
+  drop.addEventListener('click',function(){file.click();});
+  drop.addEventListener('keydown',function(e){ if(e.key==='Enter'||e.key===' '){e.preventDefault();file.click();} });
+  change.addEventListener('click',function(){file.click();});
+  file.addEventListener('change',function(){ pick(file.files&&file.files[0]); file.value=''; });
+  ft.addEventListener('input',render);
+  sizes.addEventListener('click',function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    sizes.querySelectorAll('.chip').forEach(function(c){c.classList.remove('on');}); b.classList.add('on');
+    size={w:+b.dataset.w,h:+b.dataset.h,n:b.dataset.n}; render();
+  });
+  var d=null;
+  art.addEventListener('pointerdown',function(e){ var r=scene.getBoundingClientRect(); d={dx:(e.clientX-r.left)/r.width-pos.x, dy:(e.clientY-r.top)/r.height-pos.y}; art.setPointerCapture(e.pointerId); });
+  art.addEventListener('pointermove',function(e){ if(!d) return; var r=scene.getBoundingClientRect();
+    pos.x=Math.min(.98,Math.max(.02,(e.clientX-r.left)/r.width-d.dx)); pos.y=Math.min(.98,Math.max(.02,(e.clientY-r.top)/r.height-d.dy)); render(); });
+  art.addEventListener('pointerup',function(){d=null;}); art.addEventListener('pointercancel',function(){d=null;});
+  // the size rows in The Print also drive the wall preview
+  document.querySelectorAll('#the-print .size').forEach(function(row,i){
+    row.addEventListener('click',function(){ var chip=sizes.querySelectorAll('.chip')[i]; if(chip) chip.click();
+      document.querySelectorAll('#the-print .size').forEach(function(r){r.classList.remove('feature');}); row.classList.add('feature');
+      document.getElementById('your-wall').scrollIntoView({behavior:'smooth',block:'start'}); });
+  });
+  render();
+})();
+</script>
 
 <!-- STORY -->
 <section class="band" id="story" style="background:var(--panel)">
