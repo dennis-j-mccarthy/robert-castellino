@@ -7,6 +7,7 @@ import { api, errText } from "@/lib/creator/client";
 import type { LibraryItem, PicturePost } from "@/lib/creator/library";
 import { studio } from "@/studio.config";
 import { pillarTagClsFor, type CoreMessage, type Pillar } from "@/lib/creator/pillars";
+import { BLOG_ONE } from "@/lib/creator/blog-words";
 
 /*
   The picture popup. Fields are held locally; nothing is written until Save.
@@ -29,7 +30,7 @@ export default function PictureCard({ item, pillars, messages, db, ai, post, onC
   onClose: () => void; onSaved: (patch: Fields) => void; onLongSaved?: (post: PicturePost) => void; onError: (text: string) => void;
 }) {
   const fp = studio.brand.blog.fromPicture;
-  const singular = studio.brand.blog.singular.toLowerCase();
+  const singular = BLOG_ONE;
   const [long, setLong] = useState<Long | null>(null);
   const [expanding, setExpanding] = useState(false);
   const [savingLong, setSavingLong] = useState(false);

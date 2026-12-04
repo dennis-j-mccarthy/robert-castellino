@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { api, errText } from "@/lib/creator/client";
 import { KEYWORD_KINDS, KIND_LABEL, type KeywordKind, type KeywordRow } from "@/lib/creator/keywords";
+import { COPY } from "@/lib/creator/copy";
 
 type Suggestion = { phrase: string; kind: KeywordKind; priority: number; why: string };
 
@@ -96,9 +97,9 @@ export default function KeywordsClient({ initial }: { initial: KeywordRow[] }) {
 
       <div className="kw-card">
         <h2>Find new keywords and phrases</h2>
-        <p className="ui-hint">Claude suggests phrases people type, weighted toward gift searches. Nothing is saved until you click Add.</p>
+        <p className="ui-hint">{COPY.keywordsHint}</p>
         <div className="kw-row">
-          <input className="ui-input" value={focus} onChange={(e) => setFocus(e.target.value)} placeholder="Optional focus, e.g. Christmas, aspens, Rocky Mountain National Park" />
+          <input className="ui-input" value={focus} onChange={(e) => setFocus(e.target.value)} placeholder={COPY.keywordsFocus} />
           <button type="button" className="btn btn--gold" disabled={busy} onClick={() => void suggest()}>
             {busy ? "Thinking…" : "Suggest phrases"}
           </button>

@@ -43,7 +43,7 @@ export default async function SearchPage({ searchParams }: { searchParams: Promi
       <Accordion
         initial={initial}
         panels={[
-          { id: "keywords", n: 1, title: "Keywords", sub: "the phrases to own · gifts first", body: <KeywordsSection /> },
+          { id: "keywords", n: 1, title: "Keywords", sub: studio.searchKeywordsSub ?? "the phrases to own", body: <KeywordsSection /> },
           { id: "landing", n: 2, title: "Landing pages", sub: `one page per phrase · your picture on top · ${studio.offer.ctaLabel.toLowerCase()}`, body: <LandingSection preselect={sp.keyword} /> },
           { id: "technical-seo", n: 3, title: "Technical SEO", sub: "live checks against the site · what to fix first", body: <TechnicalSeo /> },
           { id: "paid-search", n: 4, title: "Google Ads", sub: "ad groups · the ads · landing pages · the upload sheet", body: <GoogleAdsPlanSection /> },

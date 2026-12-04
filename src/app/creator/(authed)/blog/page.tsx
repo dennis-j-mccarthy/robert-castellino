@@ -7,6 +7,7 @@ import { hasAnthropicKey } from "@/lib/creator/ai";
 import BlogGenerator from "./BlogGenerator";
 import MusingCards, { loadMusingCards } from "./MusingCards";
 import BlogAccordion from "./BlogAccordion";
+import { BLOG_ONE, BLOG_MANY } from "@/lib/creator/blog-words";
 
 export const dynamic = "force-dynamic";
 
@@ -22,9 +23,9 @@ export default async function BlogPage() {
           <div className="tl-eyebrow">Blog</div>
           <h1>Blog</h1>
         </div>
-        <Link className="btn btn--ghost ui-btn-sm" href="/creator/blog/posts">All blog posts →</Link>
+        <Link className="btn btn--ghost ui-btn-sm" href="/creator/blog/posts">All {BLOG_MANY} →</Link>
       </div>
-      <p>Write a new post, then see it with everything already published. Star posts to put them in the next newsletter. {studio.brand.blog.label !== "Blog" ? ` On the public site they appear as ${studio.brand.blog.label}.` : ""}</p>
+      <p>Write a new {BLOG_ONE}, then see it with everything already published. Star {BLOG_MANY} to put them in the next newsletter. {studio.brand.blog.label !== "Blog" ? ` On the public site they appear as ${studio.brand.blog.label}.` : ""}</p>
       <BlogAccordion
         live={musings.cards.filter((c) => c.published).length}
         drafts={musings.cards.filter((c) => !c.published).length}

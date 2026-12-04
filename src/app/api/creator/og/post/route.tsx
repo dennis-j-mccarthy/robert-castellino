@@ -54,7 +54,7 @@ export async function GET(req: Request) {
   const tone = (q.get("tone") || "field") as "field" | "paper" | "ink";
   const size = (q.get("size") || "square") as DesignedSize;
   const [w, h] = SIZES[size] ?? SIZES.square;
-  const eyebrow = clean(q.get("eyebrow"), 60).toUpperCase();
+  const eyebrowRaw = clean(q.get("eyebrow"), 60);
   const statement = clean(q.get("statement"), 160) || studio.brand.tagline;
   const sub = clean(q.get("sub"), 220);
   const statLabel = clean(q.get("statLabel"), 40).toUpperCase();
@@ -62,9 +62,16 @@ export async function GET(req: Request) {
   const img = q.get("img") || "";
   const imgUrl = /^https?:\/\//i.test(img) ? img : img ? `${url.origin}${img.startsWith("/") ? "" : "/"}${img}` : "";
 
-  const [b700, b500] = await Promise.all([googleFont(pal.font, 700), googleFont(pal.font, 500)]);
-  const fonts = [b700 && { name: "Brand", data: b700, weight: 700 as const, style: "normal" as const }, b500 && { name: "Brand", data: b500, weight: 500 as const, style: "normal" as const }].filter(Boolean) as { name: string; data: ArrayBuffer; weight: 700 | 500; style: "normal" }[];
-  const family = fonts.length ? "Brand" : "sans-serif";
+  const [b700, b500, s400] = await Promise.all([googleFont(pal.font, 700), googleFont(pal.font, 500), pal.script ? googleFont(pal.script, 400) : Promise.resolve(null)]);
+  const fonts = [
+    b700 && { name: "Brand", data: b700, weight: 700 as const, style: "normal" as const },
+    b500 && { name: "Brand", data: b500, weight: 500 as const, style: "normal" as const },
+    s400 && { name: "Script", data: s400, weight: 400 as const, style: "normal" as const },
+  ].filter(Boolean) as { name: string; data: ArrayBuffer; weight: 700 | 500 | 400; style: "normal" }[];
+  const family = b700 || b500 ? "Brand" : "sans-serif";
+  // With a script face (per-site og.script) the eyebrow is a handwritten accent; otherwise spaced caps.
+  const script = !!s400;
+  const eyebrow = script ? eyebrowRaw : eyebrowRaw.toUpperCase();
 
   // Colours by tone.
   const bg = tone === "ink" ? pal.ink : tone === "paper" ? pal.paper : pal.accent;
@@ -76,21 +83,31 @@ export async function GET(req: Request) {
   const base = { width: "100%", height: "100%", display: "flex", flexDirection: "column" as const, padding: pad, fontFamily: family, backgroundColor: bg, color: fg, justifyContent: "space-between" as const };
 
   const logo = studio.brand.og?.wordmark !== "text" && studio.brand.logo ? (/^https?:\/\//i.test(studio.brand.logo) ? studio.brand.logo : `${url.origin}${studio.brand.logo}`) : null;
-  const Wordmark = () => (
+  const Wordmark = ({ onDark }: { onDark?: boolean }) => (
     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", width: "100%" }}>
       <div style={{ display: "flex", alignItems: "center" }}>
         {logo ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={logo} height={44} alt="" style={{ height: 44, objectFit: "contain", filter: tone === "paper" ? "none" : "brightness(0) invert(1)" }} />
+          <img src={logo} height={44} alt="" style={{ height: 44, objectFit: "contain", filter: tone === "paper" && !onDark ? "none" : "brightness(0) invert(1)" }} />
         ) : (
           <div style={{ display: "flex", fontSize: 26, fontWeight: 700, letterSpacing: 1 }}>{studio.site.name}</div>
         )}
       </div>
-      <div style={{ display: "flex", fontSize: 20, fontWeight: 500, color: soft }}>{pal.domain}</div>
+      <div style={{ display: "flex", fontSize: 20, fontWeight: 500, color: onDark ? "rgba(255,255,255,0.78)" : soft }}>{pal.domain}</div>
     </div>
   );
   const Eyebrow = ({ text, color }: { text: string; color?: string }) =>
-    text ? <div style={{ display: "flex", fontSize: 24, fontWeight: 700, letterSpacing: 5, color: color ?? eye }}>{text}</div> : <div style={{ display: "flex" }} />;
+    !text ? <div style={{ display: "flex" }} /> : script ? (
+      <div style={{ display: "flex", fontFamily: "Script", fontSize: 54, fontWeight: 400, lineHeight: 1.1, color: color ?? eye }}>{text}</div>
+    ) : (
+      <div style={{ display: "flex", fontSize: 24, fontWeight: 700, letterSpacing: 5, color: color ?? eye }}>{text}</div>
+    );
+  // Photo versions: the owner's picture under a soft dark gradient so the food keeps its own colour.
+  const tint = pal.ink;
+  const Photo = ({ height }: { height?: number }) => (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img src={imgUrl} width={w} height={height ?? h} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: height ?? "100%", objectFit: "cover" }} alt="" />
+  );
 
   let node: React.ReactNode;
   if (theme === "stat") {
@@ -105,7 +122,7 @@ export async function GET(req: Request) {
         <Wordmark />
       </div>
     );
-  } else if (theme === "checklist" || theme === "steps") {
+  } else if ((theme === "checklist" || theme === "steps") && !imgUrl) {
     const steps = theme === "steps";
     node = (
       <div style={base}>
@@ -128,7 +145,7 @@ export async function GET(req: Request) {
         <Wordmark />
       </div>
     );
-  } else if (theme === "quote") {
+  } else if (theme === "quote" && !imgUrl) {
     node = (
       <div style={base}>
         <div style={{ display: "flex", fontSize: 220, fontWeight: 700, lineHeight: 0.7, color: tone === "paper" ? pal.accent : "rgba(255,255,255,0.5)" }}>&ldquo;</div>
@@ -147,10 +164,56 @@ export async function GET(req: Request) {
         <img src={imgUrl} width={w} height={h} style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", objectFit: "cover" }} alt="" />
         <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", background: `linear-gradient(to top, ${rgba(pal.ink, 0.94)} 6%, ${rgba(pal.ink, 0.5)} ${tall > 1.5 ? 40 : 46}%, ${rgba(pal.ink, 0)} 74%)` }} />
         <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", width: "100%", height: "100%", padding: pad, color: "#fff" }}>
-          {eyebrow ? <div style={{ display: "flex", alignSelf: "flex-start", backgroundColor: pal.accent, color: "#fff", fontSize: 22, fontWeight: 700, letterSpacing: 3, padding: "10px 20px", borderRadius: 999, marginBottom: 26 }}>{eyebrow}</div> : null}
+          {eyebrow ? <div style={{ display: "flex", alignSelf: "flex-start", backgroundColor: pal.accent, color: "#fff", fontSize: 22, fontWeight: 700, letterSpacing: 3, padding: "10px 20px", borderRadius: 999, marginBottom: 26 }}>{eyebrowRaw.toUpperCase()}</div> : null}
           <div style={{ display: "flex", fontSize: sSize, fontWeight: 700, lineHeight: 1.0, letterSpacing: -2, maxWidth: w - pad * 2 }}>{statement}</div>
           {sub ? <div style={{ display: "flex", fontSize: 32, fontWeight: 500, lineHeight: 1.3, color: "rgba(255,255,255,0.9)", marginTop: 22, maxWidth: w - pad * 2 - 80 }}>{sub}</div> : null}
-          <div style={{ display: "flex", marginTop: 36 }}><Wordmark /></div>
+          <div style={{ display: "flex", marginTop: 36 }}><Wordmark onDark /></div>
+        </div>
+      </div>
+    );
+  } else if (imgUrl && (theme === "statement" || theme === "quote")) {
+    const quote = theme === "quote";
+    const sSize = statement.length > 80 ? 60 : statement.length > 45 ? 76 : 96;
+    node = (
+      <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", fontFamily: family, backgroundColor: tint }}>
+        <Photo />
+        <div style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", display: "flex", background: `linear-gradient(to top, ${rgba(tint, 0.86)} 8%, ${rgba(tint, 0.45)} 42%, ${rgba(tint, 0)} 72%)` }} />
+        <div style={{ position: "relative", display: "flex", flexDirection: "column", justifyContent: "flex-end", width: "100%", height: "100%", padding: pad, color: "#fff" }}>
+          {quote ? <div style={{ display: "flex", fontSize: 180, fontWeight: 700, lineHeight: 0.6, color: "rgba(255,255,255,0.75)", marginBottom: 6 }}>&ldquo;</div> : <Eyebrow text={eyebrow} color="#fff" />}
+          <div style={{ display: "flex", fontSize: sSize, fontWeight: 700, lineHeight: 1.02, letterSpacing: -2, marginTop: quote ? 0 : 10, maxWidth: w - pad * 2 }}>{statement}</div>
+          {sub ? <div style={{ display: "flex", fontSize: quote ? 26 : 32, fontWeight: quote ? 700 : 500, letterSpacing: quote ? 3 : 0, textTransform: quote ? "uppercase" : "none", lineHeight: 1.3, color: "rgba(255,255,255,0.92)", marginTop: 22, maxWidth: w - pad * 2 - 80 }}>{sub}</div> : null}
+          <div style={{ display: "flex", marginTop: 36 }}><Wordmark onDark /></div>
+        </div>
+      </div>
+    );
+  } else if (imgUrl && (theme === "checklist" || theme === "steps")) {
+    const steps = theme === "steps";
+    const band = Math.round(h * (tall > 1.5 ? 0.42 : 0.38));
+    const panel = tone === "paper" ? pal.paper : tone === "ink" ? pal.ink : pal.accent;
+    const pfg = tone === "paper" ? pal.ink : "#ffffff";
+    node = (
+      <div style={{ position: "relative", width: "100%", height: "100%", display: "flex", flexDirection: "column", fontFamily: family, backgroundColor: panel, color: pfg }}>
+        <div style={{ position: "relative", display: "flex", width: "100%", height: band, overflow: "hidden" }}>
+          <Photo height={band} />
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", flexGrow: 1, padding: `${Math.round(pad * 0.7)}px ${pad}px ${pad}px` }}>
+          <div style={{ display: "flex", flexDirection: "column" }}>
+            <Eyebrow text={eyebrow} color={tone === "paper" ? pal.accent : "rgba(255,255,255,0.9)"} />
+            <div style={{ display: "flex", fontSize: statement.length > 40 ? 52 : 62, fontWeight: 700, lineHeight: 1.04, letterSpacing: -1.5, marginTop: 8, maxWidth: w - pad * 2 }}>{statement}</div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", marginTop: 18 }}>
+            {items.slice(0, steps ? 4 : 5).map((it, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", marginBottom: 14 }}>
+                {steps ? (
+                  <div style={{ display: "flex", width: 46, height: 46, borderRadius: 999, backgroundColor: tone === "paper" ? pal.accent : "#ffffff", color: tone === "paper" ? "#ffffff" : pal.ink, fontSize: 24, fontWeight: 700, alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{i + 1}</div>
+                ) : (
+                  <Check color={tone === "paper" ? pal.accent2 : "rgba(255,255,255,0.28)"} />
+                )}
+                <div style={{ display: "flex", fontSize: 30, fontWeight: 500, marginLeft: 20, lineHeight: 1.15 }}>{it}</div>
+              </div>
+            ))}
+          </div>
+          <Wordmark />
         </div>
       </div>
     );

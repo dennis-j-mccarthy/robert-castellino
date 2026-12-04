@@ -5,6 +5,7 @@ import { creatorDbGuard, readJson } from "@/lib/creator/guard";
 import { KEYWORD_KINDS, type KeywordKind } from "@/lib/creator/keywords";
 import { studio } from "@/studio.config";
 import { prisma } from "@/lib/prisma";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST { focus? } → { suggestions: [{ phrase, kind, priority, why }] }
@@ -48,16 +49,15 @@ export async function POST(req: Request) {
   const existing = (await prisma.keyword.findMany({ select: { phrase: true } })).map((k) => k.phrase);
   const ctx = await loadBrandContext();
   const user = [
-    `Suggest 20 search phrases people type into Google when they are looking for something ${studio.site.ownerFull} makes: ${studio.offer.description} Favour buyers with money in hand (gift and purchase intent) over browsers.`,
-    "Mostly GIFT phrases (someone about to buy and not yet decided), then book phrases, a few photography phrases and a few questions. Include holiday-gift wording.",
-    "Plain words people actually type. No brand names other than his own. Nothing about therapy, craniosacral work or Fluid Pathways.",
+    `Suggest 20 search phrases people type into Google when they are looking for what ${studio.site.ownerFull} offers: ${studio.offer.description} Favour people ready to buy or book over browsers.`,
+    ...COPY.keywordsBrief.slice(0, -1),
     b.focus ? `Focus on: ${String(b.focus).slice(0, 200)}` : "",
     existing.length ? `Skip these, already listed: ${existing.join("; ")}` : "",
-    "priority is 0 to 100: how likely the searcher is to buy the book soon. why is one short sentence.",
+    COPY.keywordsBrief[COPY.keywordsBrief.length - 1],
   ].filter(Boolean).join("\n");
   try {
     const out = await generateJson<{ suggestions: Suggestion[] }>({
-      system: brandSystemPrompt(ctx, { role: "You research search keywords for a photographer's website." }),
+      system: brandSystemPrompt(ctx, { role: COPY.keywordsRole }),
       user,
       schema: SCHEMA,
       effort: "low",

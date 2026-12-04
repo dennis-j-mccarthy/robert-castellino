@@ -5,6 +5,7 @@ import Notice, { type NoticeState } from "@/components/creator/Notice";
 import { api, errText } from "@/lib/creator/client";
 import type { BlogTone } from "@/lib/creator/blog-tone";
 import { pillarTagCls, type BrandEssenceRecord, type CoreMessage, type Pillar } from "@/lib/creator/pillars";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   Tool 1 · Essence. Six accordions, one open at a time, with guidance and
@@ -272,8 +273,8 @@ export default function EssenceClient({ essence, pillars: initialPillars, tone, 
                     <div className="es-core">
                       {field("line", "The line", "Under ten words. True, specific, no adjectives doing the work.")}
                       <div className="es-hub__grid">
-                        {field("promise", "Promise", "What every buyer can count on. Concrete: a real place, signed by hand.", 3)}
-                        {field("purpose", "Purpose", "Why the work exists, in his voice. Not a mission statement.", 3)}
+                        {field("promise", "Promise", COPY.promiseHint, 3)}
+                        {field("purpose", "Purpose", COPY.purposeHint, 3)}
                       </div>
                       {field("cta", "Call to action, when one is wanted", "One quiet sentence. No urgency words.")}
                     </div>
@@ -283,7 +284,7 @@ export default function EssenceClient({ essence, pillars: initialPillars, tone, 
                       <div>
                         <div className="es-field__head"><label className="es-label">Always say</label>{ai && <Suggest label="Suggest more" busy={thinking === "dos"} disabled={ro} onClick={() => void suggest("dos", { have: d.doList })} />}</div>
                         <Chips items={d.doList} disabled={ro} onChange={(v) => patch({ doList: v })} />
-                        <Hint>Things he does in every piece. Short. These go into every prompt.</Hint>
+                        <Hint>{COPY.doHint}</Hint>
                         <Options options={(opts.dos ?? []).filter((o) => !d.doList.includes(o))} onPick={(s2) => patch({ doList: [...d.doList, s2] })} onClose={() => clear("dos")} />
                       </div>
                       <div>

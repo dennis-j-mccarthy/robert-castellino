@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { api, errText } from "@/lib/creator/client";
+import { BLOG_ONE } from "@/lib/creator/blog-words";
 
 // "The reader": the one or two sentences every piece is written to. Saved
 // to the tone brief (BlogSettings.tone.audience) so every generator reads it.
@@ -32,7 +33,7 @@ export default function ReaderCard({ initial, db, ai }: { initial: string; db: b
   return (
     <section className="tl-card au-card">
       <div className="es-field__head"><h4>The reader</h4>{ai && db && <button type="button" className="es-suggest" disabled={busy} onClick={() => void suggest()}><span aria-hidden="true">✦</span> {busy ? "Thinking…" : "Suggest"}</button>}</div>
-      <p className="au-exp">One or two sentences. Every blog post, caption and newsletter is written to this person.</p>
+      <p className="au-exp">One or two sentences. Every {BLOG_ONE}, caption and newsletter is written to this person.</p>
       <textarea className="ui-input" rows={3} value={v} disabled={!db || busy} onChange={(e) => setV(e.target.value)} />
       {opts.length > 0 && (
         <div className="es-options">

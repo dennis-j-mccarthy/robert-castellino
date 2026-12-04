@@ -5,6 +5,7 @@ import Notice, { type NoticeState } from "@/components/creator/Notice";
 import { api, copyText, errText } from "@/lib/creator/client";
 import { CAPTION_LIMITS, PLATFORM_LABELS, PUBLISHES, SOCIAL_PLATFORMS, type SocialPlatform } from "@/lib/creator/social";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   Instant post. A photo from the desktop or the camera roll, up to three
@@ -120,7 +121,7 @@ export default function InstantPost({ config }: { config: { connected: boolean; 
               {bullets.map((b, i) => (
                 <label key={i} className="ip__bullet">
                   <span>•</span>
-                  <input className="ui-input" value={b} placeholder={["Where and when (Maroon Bells, last Tuesday, before sunrise)", "What happened or what you noticed", "Why it matters, or what you want people to do"][i]} onChange={(e) => setBullets((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
+                  <input className="ui-input" value={b} placeholder={COPY.instantBullets[i]} onChange={(e) => setBullets((l) => l.map((x, j) => (j === i ? e.target.value : x)))} />
                 </label>
               ))}
             </div>

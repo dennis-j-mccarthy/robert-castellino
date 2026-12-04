@@ -3,6 +3,7 @@ import { AI_NOT_CONFIGURED, aiErrorMessage, generateJson, hasAnthropicKey } from
 import { brandSystemPrompt, loadBrandContext } from "@/lib/creator/brand-context";
 import { creatorGuard, readJson } from "@/lib/creator/guard";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST /api/creator/essence/suggest { kind, ...fields } — the AI assist on
@@ -22,10 +23,10 @@ type Body = { kind: string; current?: string; note?: string; have?: string[]; pi
 
 const FIELD_GUIDE: Record<string, string> = {
   line: "THE LINE: one sentence a stranger could repeat. Not a slogan, not a claim; the truest short thing about this work. Under 10 words each.",
-  purpose: "PURPOSE: why the work exists, one or two sentences, in his voice. Not a mission statement.",
-  promise: "PROMISE: what every buyer can count on, one or two sentences, concrete (real place, signed by hand).",
+  purpose: `PURPOSE: why the work exists, one or two sentences, in ${studio.site.pronouns[1]} voice. Not a mission statement.`,
+  promise: `PROMISE: what every customer can count on, one or two sentences, ${COPY.promiseBrief}.`,
   cta: "CALL TO ACTION: one quiet sentence to use when a piece needs one. No urgency words.",
-  reader: "THE READER: who every piece is written to, one or two sentences. Specific enough to picture (where they live, what they already love, why they would buy a signed book), never a demographic list.",
+  reader: `THE READER: who every piece is written to, one or two sentences. Specific enough to picture (${COPY.readerBrief}), never a demographic list.`,
 };
 
 export async function POST(req: Request) {
@@ -49,8 +50,8 @@ export async function POST(req: Request) {
     }
     if (b.kind === "preamble") {
       const out = await generateJson<{ options: string[] }>({
-        system: brandSystemPrompt(ctx, { role, includePillars: true, extra: "A newsletter preamble is 2–4 sentences from ${studio.site.owner} opening the issue: where he has been, what the light did, why these pieces sit together. First person. No pitch, no exclamation marks." }),
-        user: `This issue includes: ${JSON.stringify(b.titles ?? [])}.${b.current ? ` His draft so far: "${b.current}".` : ""}${b.note ? ` His note: "${b.note}".` : ""} Give 3 preambles. Return JSON { options: [3 strings] }.`,
+        system: brandSystemPrompt(ctx, { role, includePillars: true, extra: `A newsletter preamble is 2–4 sentences from ${studio.site.owner} opening the issue: ${COPY.preambleBrief}. First person. No pitch, no exclamation marks.` }),
+        user: `This issue includes: ${JSON.stringify(b.titles ?? [])}.${b.current ? ` The draft so far: "${b.current}".` : ""}${b.note ? ` ${studio.site.owner}'s note: "${b.note}".` : ""} Give 3 preambles. Return JSON { options: [3 strings] }.`,
         schema: strList, maxTokens: 900,
       });
       return NextResponse.json({ options: out.options.slice(0, 3) });
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
     if (b.kind === "voice-sample") {
       const v = b.voice ?? ctx.voice;
       const out = await generateJson<{ options: string[] }>({
-        system: brandSystemPrompt({ ...ctx, voice: v }, { role, extra: "Write exactly one sentence of 18–30 words that sounds like him at these dial settings, about a real Colorado place at a real hour. No hype." }),
+        system: brandSystemPrompt({ ...ctx, voice: v }, { role, extra: `Write exactly one sentence of 18–30 words that sounds like ${studio.site.owner} at these dial settings, about ${COPY.voiceSampleTopic}. No hype.` }),
         user: `Dials: playful ${v.playful}/100, formal ${v.formal}/100, bold ${v.bold}/100. Return JSON { options: [one sentence] }.`,
         schema: strList, maxTokens: 300,
       });

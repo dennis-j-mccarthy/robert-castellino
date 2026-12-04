@@ -1,4 +1,5 @@
 import { SEO_STANDING, runSeoAudit, type Grade } from "@/lib/creator/seo-audit";
+import { TZ } from "@/lib/creator/plan-types";
 
 const WORD: Record<Grade, string> = { pass: "OK", warn: "Look", fail: "Fix" };
 
@@ -16,7 +17,7 @@ export default async function TechnicalSeo() {
         <span className="is-pass"><b>{a.score.pass}</b> OK</span>
         <span className="is-warn"><b>{a.score.warn}</b> look</span>
         <span className="is-fail"><b>{a.score.fail}</b> fix</span>
-        <small>{new Date(a.checkedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Denver" })} · Mountain</small>
+        <small>{new Date(a.checkedAt).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: TZ })} · Mountain</small>
       </div>
 
       {fixes.length > 0 && (

@@ -9,6 +9,8 @@ import { api, errText, seasonLabel } from "@/lib/creator/client";
 import type { LibraryItem } from "@/lib/creator/library";
 import type { Pillar } from "@/lib/creator/pillars";
 import { studio } from "@/studio.config";
+import { BLOG_ONE, BLOG_MANY } from "@/lib/creator/blog-words";
+import { COPY } from "@/lib/creator/copy";
 
 interface Props {
   pillars: Pillar[];
@@ -143,7 +145,7 @@ export default function BlogGenerator({ pillars, tone, ai, library }: Props) {
 
   return (
     <div className="cr-blog">
-      {!ai && <div className="ui-notice ui-notice--warn">AI isn&rsquo;t configured (no <code>ANTHROPIC_API_KEY</code>). You can still write a post by hand below.</div>}
+      {!ai && <div className="ui-notice ui-notice--warn">AI isn&rsquo;t configured (no <code>ANTHROPIC_API_KEY</code>). You can still write a {BLOG_ONE} by hand below.</div>}
       <Notice notice={notice} onClose={() => setNotice(null)} />
 
       {/* ① tone */}
@@ -181,7 +183,7 @@ export default function BlogGenerator({ pillars, tone, ai, library }: Props) {
           </div>
           <div>
             <label className="ui-label">Topic (optional)</label>
-            <input className="ui-input" placeholder="e.g. the first snow on the Flatirons" value={topic} onChange={(e) => setTopic(e.target.value)} />
+            <input className="ui-input" placeholder={COPY.blogTopic} value={topic} onChange={(e) => setTopic(e.target.value)} />
           </div>
         </div>
         <div className="ui-row" style={{ marginTop: 12 }}>
@@ -195,7 +197,7 @@ export default function BlogGenerator({ pillars, tone, ai, library }: Props) {
           </div>
         )}
         <label className="ui-label">Title (pick one above or type your own)</label>
-        <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Red Mountain Pass, in February" />
+        <input className="ui-input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder={COPY.blogTitle} />
       </section>
 
       {/* ③ write */}
@@ -204,14 +206,14 @@ export default function BlogGenerator({ pillars, tone, ai, library }: Props) {
         <div className="ui-row--2">
           <div>
             <label className="ui-label">Place (optional)</label>
-            <input className="ui-input" value={loc} onChange={(e) => setLoc(e.target.value)} placeholder="Maroon Lake" />
+            <input className="ui-input" value={loc} onChange={(e) => setLoc(e.target.value)} placeholder={COPY.blogPlace} />
           </div>
           <div />
         </div>
         <label className="ui-label">{studio.site.owner}&rsquo;s rough notes (optional — the piece stays inside them)</label>
-        <textarea className="ui-input" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="what happened, what the light did, what he noticed…" />
+        <textarea className="ui-input" rows={4} value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={COPY.blogNotes} />
         <div className="ui-row" style={{ marginTop: 12 }}>
-          <button className="btn btn--gold ui-btn-sm" disabled={!ai || !!busy || !title.trim()} onClick={() => void write()}>{busy === "write" ? "Writing…" : "Write the post"}</button>
+          <button className="btn btn--gold ui-btn-sm" disabled={!ai || !!busy || !title.trim()} onClick={() => void write()}>{busy === "write" ? "Writing…" : `Write the ${BLOG_ONE}`}</button>
           <button className="btn btn--ghost ui-btn-sm" disabled={!!busy || !title.trim()} onClick={startBlank}>Start blank</button>
         </div>
       </section>
@@ -274,7 +276,7 @@ export default function BlogGenerator({ pillars, tone, ai, library }: Props) {
                 Saved as <code>{saved.id}</code> ·{" "}
                 {saved.published && <a href={`/musings/${saved.id}`} target="_blank" rel="noreferrer">view ↗</a>}{" "}
                 · <Link href={`/creator/social?musingId=${saved.id}${draft.img ? `&imageId=${encodeURIComponent(draft.img)}` : ""}&pillar=${pillarId}`}>make a post</Link>
-                {" "}· <Link href="/creator/blog/posts">all blog posts</Link>
+                {" "}· <Link href="/creator/blog/posts">all {BLOG_MANY}</Link>
               </span>
             )}
           </div>

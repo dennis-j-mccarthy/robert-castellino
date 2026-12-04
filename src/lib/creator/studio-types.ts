@@ -22,6 +22,8 @@ export interface SiteFacts {
   owner: string;
   /** "Robert Castellino" — for roles like "You write <ownerFull>'s posts" */
   ownerFull: string;
+  /** IANA time zone for the week, the plan and timestamps, e.g. "America/New_York"; default "America/Denver" */
+  timeZone?: string;
   /** Third-person pronouns for the owner, e.g. ["he", "his"] or ["she", "her"] */
   pronouns: [string, string];
   url: string;
@@ -63,9 +65,9 @@ export interface BrandFacts {
    * Google Font family for the on-image typography. Omitted values fall back
    * to accent / near-black ink / warm paper / Bricolage Grotesque.
    */
-  og?: { font?: string; accent?: string; accent2?: string; ink?: string; paper?: string; domain?: string; /** "text" prints the site name instead of the logo (for logos that do not survive being turned white) */ wordmark?: "logo" | "text" };
+  og?: { font?: string; accent?: string; accent2?: string; ink?: string; paper?: string; domain?: string; /** Script face for eyebrow accents on designed posts (e.g. "Great Vibes"); omit for none */ script?: string; /** "text" prints the site name instead of the logo (for logos that do not survive being turned white) */ wordmark?: "logo" | "text" };
   /** The blog's public name and path: Musings at /musings, Blog at /blog, Journal at /journal */
-  blog: { label: string; singular: string; path: string; writerRole: string; categories?: Array<{ id: string; label: string }>; /** Studio page that manages every post (site-specific) */ managePath?: string;
+  blog: { label: string; singular: string; /** UI words for one entry / several; default "blog post" / "blog posts" */ one?: string; many?: string; path: string; writerRole: string; categories?: Array<{ id: string; label: string }>; /** Studio page that manages every post (site-specific) */ managePath?: string;
     /**
      * Pictures → the long form behind one picture: a recipe for a chef, the
      * story of a plate for a photographer. Claude writes it from the picture
@@ -124,6 +126,10 @@ export interface StudioConfig {
   offer: OfferFacts;
   brand: BrandFacts;
   meta: MetaFacts;
+  /** Site-specific example text and prompt wording (see lib/creator/copy.ts for the keys and neutral defaults) */
+  copy?: Partial<import("./copy").StudioCopy>;
+  /** Subtitle of Search → Keywords (Castellino: "the phrases to own · gifts first"); default "the phrases to own" */
+  searchKeywordsSub?: string;
   seo: SeoFacts;
   /** Platform briefs override; owner name is substituted by the shared code */
   platformBrief?: Partial<Record<SocialPlatform, string>>;

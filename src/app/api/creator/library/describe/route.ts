@@ -4,6 +4,7 @@ import { brandSystemPrompt, loadBrandContext } from "@/lib/creator/brand-context
 import { creatorGuard, readJson } from "@/lib/creator/guard";
 import { absoluteImageUrl } from "@/lib/creator/library";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST /api/creator/library/describe { src } → { title, loc, blurb, pillarId, caption }
@@ -31,7 +32,7 @@ export async function POST(req: Request) {
         includePillars: true,
         extra: "Look at the photograph. Name only what you can see; if you are not sure of the exact place, give the region or leave loc empty rather than guess a landmark. No hype, no exclamation marks, no hashtags.",
       }),
-      user: `Fill the library card for this picture.${body.hint ? ` ${studio.site.owner}'s note: "${body.hint}".` : ""}\n\nReturn JSON: title (3–6 words, the place or the light, Title Case), loc (place, state — or empty), blurb (one sentence, under 140 characters, first person as ${studio.site.owner}), pillarId (one of: ${ids.join(", ")}), caption (a Facebook caption in his voice, 1–2 sentences, ends with the place), confidence (high|medium|low on the place).`,
+      user: `Fill the library card for this picture.${body.hint ? ` ${studio.site.owner}'s note: "${body.hint}".` : ""}\n\nReturn JSON: title (3–6 words, ${COPY.pictureTitle}, Title Case), loc (place, state — or empty), blurb (one sentence, under 140 characters, first person as ${studio.site.owner}), pillarId (one of: ${ids.join(", ")}), caption (a Facebook caption in ${studio.site.pronouns[1]} voice, 1–2 sentences, ends with the place), confidence (high|medium|low on the place).`,
       schema: {
         type: "object",
         additionalProperties: false,

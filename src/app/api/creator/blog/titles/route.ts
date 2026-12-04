@@ -3,6 +3,7 @@ import { AI_NOT_CONFIGURED, aiErrorMessage, generateJson, hasAnthropicKey } from
 import { brandSystemPrompt, loadBrandContext } from "@/lib/creator/brand-context";
 import { creatorGuard, readJson } from "@/lib/creator/guard";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST /api/creator/blog/titles — step 2 of the blog generator.
@@ -24,7 +25,7 @@ const SCHEMA = {
       type: "array",
       items: { type: "string" },
       description:
-        "Titles for new Musings, in the register of his existing ones ('Why I Rise Early', 'The Fifty-Second Light', 'Red Mountain Pass, in February', 'On the Discipline of Foreground'). Short, specific, unhurried. No colons-as-hype, no numbers-as-listicles, no questions.",
+        `Titles for new ${studio.brand.blog.label} pieces, in the owner's register (${COPY.titleExamples}). Short, specific, unhurried. No colons-as-hype, no numbers-as-listicles, no questions.`,
     },
   },
   required: ["titles"],

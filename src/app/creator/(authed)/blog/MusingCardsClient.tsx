@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { api, download, errText } from "@/lib/creator/client";
 import { openPanel } from "@/components/creator/TwoAccordion";
 import { studio } from "@/studio.config";
+import { BLOG_ONE, BLOG_MANY } from "@/lib/creator/blog-words";
+import { COPY } from "@/lib/creator/copy";
 
 export type Card = { id: string; title: string; date: string; img: string | null; excerpt: string; published: boolean; starred: boolean; usedIn: string | null };
 
@@ -34,15 +36,15 @@ export default function MusingCardsClient({ cards: initial, db, ai }: { cards: C
   return (
     <section className="mc" aria-labelledby="mc-title">
       <div className="mc__head">
-        <h2 id="mc-title">Your blog posts <span className="cr-h2sub">· {live} live{cards.length - live ? ` · ${cards.length - live} draft${cards.length - live === 1 ? "" : "s"}` : ""}{starred.length ? ` · ${starred.length} starred for the newsletter` : ""}</span></h2>
+        <h2 id="mc-title">Your {BLOG_MANY} <span className="cr-h2sub">· {live} live{cards.length - live ? ` · ${cards.length - live} draft${cards.length - live === 1 ? "" : "s"}` : ""}{starred.length ? ` · ${starred.length} starred for the newsletter` : ""}</span></h2>
         <div className="ui-row">
-          <button type="button" className="btn btn--gold ui-btn-xs" disabled={!db || !starred.length} onClick={() => setOpen(true)} title={starred.length ? "" : "Star a post first"}>Make newsletter{starred.length ? ` (${starred.length})` : ""}</button>
+          <button type="button" className="btn btn--gold ui-btn-xs" disabled={!db || !starred.length} onClick={() => setOpen(true)} title={starred.length ? "" : `Star a ${BLOG_ONE} first`}>Make newsletter{starred.length ? ` (${starred.length})` : ""}</button>
           <Link className="btn btn--ghost ui-btn-xs" href="/creator/blog/posts">Manage all →</Link>
         </div>
       </div>
       {err && <p className="au-err">{err}</p>}
       <div className="mc__grid">
-        <button type="button" className="mc__card mc__card--new" onClick={() => openPanel("write")}><span className="mc__plus">+</span><b>New blog post</b><span>Open the writer, from a note or from nothing.</span></button>
+        <button type="button" className="mc__card mc__card--new" onClick={() => openPanel("write")}><span className="mc__plus">+</span><b>New {BLOG_ONE}</b><span>Open the writer, from a note or from nothing.</span></button>
         {cards.map((c) => (
           <article key={c.id} className={`mc__card${c.starred ? " is-starred" : ""}`}>
             <div className="mc__img">
@@ -149,7 +151,7 @@ function NewsletterModal({ items: initial, ai, onClose }: { items: Card[]; ai: b
                   </span>
                   {ctaOpen[it.id] && (
                     <span className="nl__cta" onPointerDown={(e) => e.stopPropagation()}>
-                      <input className="ui-input" placeholder="Button says… (e.g. See the print)" value={ctas[it.id]?.label ?? ""} onChange={(e) => setCtas((c) => ({ ...c, [it.id]: { label: e.target.value, url: c[it.id]?.url ?? "" } }))} />
+                      <input className="ui-input" placeholder={COPY.ctaPiece} value={ctas[it.id]?.label ?? ""} onChange={(e) => setCtas((c) => ({ ...c, [it.id]: { label: e.target.value, url: c[it.id]?.url ?? "" } }))} />
                       <input className="ui-input" placeholder="and goes to… (link)" value={ctas[it.id]?.url ?? ""} onChange={(e) => setCtas((c) => ({ ...c, [it.id]: { label: c[it.id]?.label ?? "", url: e.target.value } }))} />
                     </span>
                   )}
@@ -160,7 +162,7 @@ function NewsletterModal({ items: initial, ai, onClose }: { items: Card[]; ai: b
           </div>
           <div>
             <div className="es-field__head"><label className="es-label">Preamble · {studio.site.owner} opens the issue</label>{ai && <button type="button" className="es-suggest" disabled={busy !== null || !items.length} onClick={() => void suggest()}><span aria-hidden="true">✦</span> {busy === "suggest" ? "Thinking…" : "Suggest"}</button>}</div>
-            <textarea className="ui-input" rows={7} value={preamble} placeholder="Where you've been, what the light did, why these pieces sit together…" onChange={(e) => setPreamble(e.target.value)} />
+            <textarea className="ui-input" rows={7} value={preamble} placeholder={COPY.newsletterPreamble} onChange={(e) => setPreamble(e.target.value)} />
             {opts.length > 0 && (
               <div className="es-options">
                 {opts.map((o) => <button key={o} type="button" className="es-option" onClick={() => { setPreamble(o); setOpts([]); }}>{o}</button>)}
@@ -169,7 +171,7 @@ function NewsletterModal({ items: initial, ai, onClose }: { items: Card[]; ai: b
             )}
             <div className="es-field__head" style={{ marginTop: 14 }}><label className="es-label">One button for the whole issue · optional</label></div>
             <div className="nl__cta nl__cta--whole">
-              <input className="ui-input" placeholder="Button says… (e.g. Order the signed book)" value={cta.label} onChange={(e) => setCta((c) => ({ ...c, label: e.target.value }))} />
+              <input className="ui-input" placeholder={COPY.ctaIssue} value={cta.label} onChange={(e) => setCta((c) => ({ ...c, label: e.target.value }))} />
               <input className="ui-input" placeholder="and goes to… (link)" value={cta.url} onChange={(e) => setCta((c) => ({ ...c, url: e.target.value }))} />
             </div>
             <p className="es-hint">Leave the preamble blank and the studio writes the opening. Subject lines, blurbs and the sign-off are written when you save; the preview shows each piece&rsquo;s own excerpt until then.</p>

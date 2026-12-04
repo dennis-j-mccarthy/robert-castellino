@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, errText } from "@/lib/creator/client";
+import { studio } from "@/studio.config";
 
 /*
   Add pictures to the library: choose files, drop them, or paste one from
@@ -91,7 +92,7 @@ export default function AddPictures({ imageAi, onAdded }: { imageAi: boolean; on
           {imageAi ? (
             <p>Describe the picture you want and the studio will make it. Generated pictures are tagged as such and never used as a plate in ads.</p>
           ) : (
-            <p><b>Not switched on for this site.</b> Making a picture needs an image model key (for example OpenAI) in the Vercel project; this site only has the writing model. Bob&rsquo;s brand is his own photographs, so when it is switched on, generated pictures will be tagged &ldquo;generated&rdquo; and kept out of ads and the book posts.</p>
+            <p><b>Not switched on for this site.</b> Making a picture needs an image model key (for example OpenAI) in the Vercel project; this site only has the writing model. {studio.site.owner}&rsquo;s brand is {studio.site.pronouns[1]} own pictures, so when it is switched on, generated pictures will be tagged &ldquo;generated&rdquo; and never used as if they were real.</p>
           )}
         </div>
       )}

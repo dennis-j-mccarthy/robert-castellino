@@ -5,6 +5,7 @@ import { openPanel } from "@/components/creator/TwoAccordion";
 import { RSA_LIMITS, planIssues, type AdCampaign, type AdGroup, type AdsPlan } from "@/lib/creator/ads-plan-types";
 import { api, errText } from "@/lib/creator/client";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   The Google Ads plan, editable. Generate writes the whole thing from the
@@ -99,7 +100,7 @@ export default function GoogleAdsPlan({ initial, pages, targets, db, ai }: Props
                 <label className="gp__budget">$<input type="number" min={1} value={c.dailyBudget} onChange={(e) => setCampaign(ci, { dailyBudget: Number(e.target.value) || 1 })} aria-label="Daily budget" />/day</label>
               </div>
               <div className="ui-row--2">
-                <div><label className="ui-label">Where the ads show</label><input className="ui-input" value={c.locations} placeholder="Colorado · Denver · Boulder" onChange={(e) => setCampaign(ci, { locations: e.target.value })} /></div>
+                <div><label className="ui-label">Where the ads show</label><input className="ui-input" value={c.locations} placeholder={COPY.adsLocations} onChange={(e) => setCampaign(ci, { locations: e.target.value })} /></div>
                 <div><label className="ui-label">Campaign negatives (one per line or comma)</label><textarea className="ui-input" rows={2} value={c.negatives.join(", ")} onChange={(e) => setCampaign(ci, { negatives: linesOf(e.target.value) })} /></div>
               </div>
 

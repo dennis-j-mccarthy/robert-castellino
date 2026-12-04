@@ -3,6 +3,8 @@ import { getRunningNow } from "@/lib/creator/running-now";
 import { fmtDay, fmtTime, getPlanSettings, getWeeklyPlan, weekStart, WEEKDAYS, type PlanItem } from "@/lib/creator/plan";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import WeekClient from "./WeekClient";
+import { BlogOne } from "@/lib/creator/blog-words";
+import { TZ } from "@/lib/creator/plan-types";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +14,7 @@ export const dynamic = "force-dynamic";
   If no plan exists yet the page says so and points at Plan.
 */
 
-const KIND_LABEL: Record<PlanItem["kind"], string> = { post: "Post", newsletter: "Newsletter", email: "Email", blog: "Blog post", leads: "Leads", plan: "Plan" };
+const KIND_LABEL: Record<PlanItem["kind"], string> = { post: "Post", newsletter: "Newsletter", email: "Email", blog: BlogOne, leads: "Leads", plan: "Plan" };
 
 export default async function ThisWeek() {
   const start = weekStart();
@@ -24,8 +26,8 @@ export default async function ThisWeek() {
   ]);
   const items = plan?.items ?? [];
   const open = items.filter((i) => i.state === "suggested" || i.state === "approved" || i.state === "drafted");
-  const todayIdx = (() => { const d = new Date(); const wd = new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", weekday: "short" }).format(d); return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(wd); })();
-  const dayNums = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Denver", day: "numeric" }).format(new Date(start.getTime() + i * 86400000)));
+  const todayIdx = (() => { const d = new Date(); const wd = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d); return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(wd); })();
+  const dayNums = Array.from({ length: 7 }, (_, i) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, day: "numeric" }).format(new Date(start.getTime() + i * 86400000)));
   const spend = ads?.campaigns.reduce((s, c) => s + c.spend7d, 0) ?? 0;
   const buys = ads?.campaigns.reduce((s, c) => s + c.purchases7d, 0) ?? 0;
   const clicks = ads?.campaigns.reduce((s, c) => s + c.linkClicks7d, 0) ?? 0;

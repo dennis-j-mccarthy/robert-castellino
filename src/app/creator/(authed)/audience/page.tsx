@@ -3,6 +3,7 @@ import { getAudienceView } from "@/lib/creator/audience";
 import { hasAnthropicKey } from "@/lib/creator/ai";
 import { isDatabaseConfigured } from "@/lib/prisma";
 import ReaderCard from "./ReaderCard";
+import { TZ } from "@/lib/creator/plan-types";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,7 @@ export default async function AudiencePage() {
 
       <div className="au-head">
         <h2>Ad audiences <span className="cr-h2sub">· {v.segments.length} in Meta · {running.length} running now</span></h2>
-        {v.fetchedAt && <span className="au-muted">From Meta at {new Date(v.fetchedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Denver" })} MT</span>}
+        {v.fetchedAt && <span className="au-muted">From Meta at {new Date(v.fetchedAt).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: TZ })} MT</span>}
       </div>
       {v.error && <p className="au-err">Meta: {v.error}</p>}
       {!v.configured && <p className="au-muted">The ads token is not set, so sizes and spend can&rsquo;t be read. The cards still describe each audience.</p>}

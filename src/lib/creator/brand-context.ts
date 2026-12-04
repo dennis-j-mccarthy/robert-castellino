@@ -107,7 +107,7 @@ export function brandSystemPrompt(
   }
   if (ctx.message) {
     parts.push(
-      `THE CORE MESSAGE FOR THIS PIECE: "${ctx.message.text}". Sample lines in his voice (for register, not to copy):\n${ctx.message.captions.map((c) => `- ${c}`).join("\n")}`,
+      `THE CORE MESSAGE FOR THIS PIECE: "${ctx.message.text}". Sample lines in the owner's voice (for register, not to copy):\n${ctx.message.captions.map((c) => `- ${c}`).join("\n")}`,
     );
   }
   if (opts.extra) parts.push(opts.extra);

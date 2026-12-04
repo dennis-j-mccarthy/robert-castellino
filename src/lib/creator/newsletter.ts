@@ -1,6 +1,7 @@
 import { SITE } from "@/lib/creator/pillars";
 import { studio } from "@/studio.config";
 import { absoluteImageUrl } from "@/lib/creator/library";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   Newsletter rendering — deterministic, no network. The model writes the
@@ -240,6 +241,6 @@ export function fallbackNewsletterCopy(musings: NewsletterMusing[], topic?: stri
         ? "A few notes from the studio this month."
         : "One note from the studio this month.",
     blurbs: musings.map((m) => ({ musingId: m.id, heading: m.title, blurb: stripTags(m.excerpt) })),
-    outro: "If one of these mornings stays with you, the book and the prints are on the site. Thank you for reading.",
+    outro: COPY.newsletterOutro,
   };
 }

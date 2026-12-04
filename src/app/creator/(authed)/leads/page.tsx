@@ -14,7 +14,7 @@ export default function LeadsPage() {
       <div className="cr-soon">
         <b>Not switched on for this site yet.</b>
         <p>{studio.leadsHint}</p>
-        <p>What it will do here: a plain-words description (&ldquo;interior designers and galleries in Boulder and Denver who show large landscape photography&rdquo;), a found list with why each fits and a contact, checkboxes, and a &ldquo;Make a group&rdquo; button that hands the checked ones to Email. It can run weekly from Plan.</p>
+        <p>What it will do here: a plain-words description of who you are looking for, a found list with why each fits and a contact, checkboxes, and a &ldquo;Make a group&rdquo; button that hands the checked ones to Email. It can run weekly from Plan.</p>
       </div>
     </section>
   );

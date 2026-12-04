@@ -5,6 +5,7 @@ import { adapters } from "@/studio.adapters";
 import { studio } from "@/studio.config";
 import { getBrandEssence } from "@/lib/creator/essence-store";
 import { readCtas } from "@/lib/creator/newsletter-ctas";
+import { TZ } from "@/lib/creator/plan-types";
 
 /*
   POST /api/creator/email/preview — the live picture in the Blog's
@@ -33,7 +34,7 @@ export async function POST(req: Request) {
   copy = { ...copy, intro }; // blank intro → the placeholder paragraph, so the preamble slot is always visible
   const essence = await getBrandEssence().catch(() => null);
   // The real subject lines are written on save; until then a neutral masthead so the lead title does not print twice.
-  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: "America/Denver" });
+  const month = new Date().toLocaleDateString("en-US", { month: "long", year: "numeric", timeZone: TZ });
   const { html } = renderNewsletter(musings, copy, {
     subject: `Notes from the studio · ${month}`,
     preheader: stripTags(musings[0].excerpt).slice(0, 110),

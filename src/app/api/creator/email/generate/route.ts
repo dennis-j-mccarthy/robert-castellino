@@ -9,6 +9,7 @@ import { adapters } from "@/studio.adapters";
 import { studio } from "@/studio.config";
 import { getBrandEssence } from "@/lib/creator/essence-store";
 import { readCtas } from "@/lib/creator/newsletter-ctas";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST /api/creator/email/generate — the newsletter maker (/creator/email).
@@ -29,7 +30,7 @@ const SCHEMA = {
   type: "object",
   additionalProperties: false,
   properties: {
-    subjects: { type: "array", items: { type: "string" }, description: "Exactly three distinct subject lines, each under 60 characters, no emoji, no clickbait, in his register ('The light before the light')." },
+    subjects: { type: "array", items: { type: "string" }, description: `Exactly three distinct subject lines, each under 60 characters, no emoji, no clickbait, in the owner's register (${COPY.subjectExamples}).` },
     preheader: { type: "string", description: "One sentence (under 110 characters) that extends the first subject line in the inbox preview." },
     intro: { type: "string", description: "A 1–3 sentence opening paragraph from the owner, first person, framing this month's notes. No pitch." },
     blurbs: {

@@ -3,7 +3,10 @@
   PlanClient / WeekClient import from this file, plan.ts re-exports it.
 */
 
-export const TZ = "America/Denver";
+import { studio } from "@/studio.config";
+
+/** The owner's time zone for the week, the plan and timestamps (studio.config site.timeZone). */
+export const TZ = studio.site.timeZone ?? "America/Denver";
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6; // 0 = Monday … 6 = Sunday (plan order)
 export const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
 

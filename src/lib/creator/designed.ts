@@ -28,6 +28,10 @@ export interface DesignedPost {
   hashtags: string[];
   /** "field" = accent background, "paper" = light background, "ink" = dark background */
   tone: "field" | "paper" | "ink";
+  /** The owner's picture this concept sits on (library src); absent = a colour field only */
+  img?: string;
+  /** The pillar core message this concept lands */
+  message?: string;
 }
 
 export type DesignedSize = "square" | "portrait" | "story";
@@ -42,6 +46,7 @@ export function designedPalette() {
     ink: og.ink ?? "#15161c",
     paper: og.paper ?? "#f4efe6",
     font: og.font ?? "Bricolage Grotesque",
+    script: og.script ?? null,
     domain: og.domain ?? studio.site.domain,
   };
 }
@@ -58,6 +63,7 @@ export function designedImagePath(p: DesignedPost, opts: { size?: DesignedSize; 
     statLabel: p.statLabel || "",
     items: (p.items || []).join("|"),
   });
-  if (opts.img) q.set("img", opts.img);
+  const img = p.img || opts.img;
+  if (img) q.set("img", img);
   return `/api/creator/og/post?${q.toString()}`;
 }

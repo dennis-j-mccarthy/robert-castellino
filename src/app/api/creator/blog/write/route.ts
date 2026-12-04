@@ -3,6 +3,7 @@ import { AI_NOT_CONFIGURED, aiErrorMessage, generateJson, hasAnthropicKey } from
 import { brandSystemPrompt, loadBrandContext } from "@/lib/creator/brand-context";
 import { creatorGuard, readJson } from "@/lib/creator/guard";
 import { studio } from "@/studio.config";
+import { COPY } from "@/lib/creator/copy";
 
 /*
   POST /api/creator/blog/write — step 3 of the blog generator.
@@ -27,7 +28,7 @@ const SCHEMA = {
   properties: {
     excerpt: {
       type: "string",
-      description: "One or two sentences (under 200 characters) for the listing card — a line from the piece or a distillation of it, in his voice. No clickbait.",
+      description: "One or two sentences (under 200 characters) for the listing card — a line from the piece or a distillation of it, in the owner's voice. No clickbait.",
     },
     paragraphs: {
       type: "array",
@@ -36,7 +37,7 @@ const SCHEMA = {
     },
     loc: {
       type: "string",
-      description: "The place the piece is grounded in, short ('Maroon Lake', 'Red Mountain Pass', 'Boulder studio'), or an empty string.",
+      description: `The place the piece is grounded in, short (${COPY.placeExamples}), or an empty string.`,
     },
     cat: {
       type: "string",
