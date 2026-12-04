@@ -154,7 +154,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .wall-scene{position:relative; display:none; width:100%}
 .wall-scene.on{display:block}
 .wall-scene img.room{width:100%; height:auto; display:block}
-.wall-art{position:absolute; transform:translate(-50%,-50%); background:#1c1c1c; box-shadow:0 2px 3px rgba(0,0,0,.35), 0 22px 40px -10px rgba(0,0,0,.6); cursor:grab; touch-action:none; user-select:none}
+.wall-art{position:absolute; box-sizing:border-box; transform:translate(-50%,-50%); background:#1c1c1c; box-shadow:0 2px 3px rgba(0,0,0,.35), 0 22px 40px -10px rgba(0,0,0,.6); cursor:grab; touch-action:none; user-select:none}
 .wall-art:active{cursor:grabbing}
 .wall-art .m{background:#f4f4f4; width:100%; height:100%; box-sizing:border-box}
 .wall-art img{width:100%; height:100%; object-fit:cover; object-position:center 42%; display:block; pointer-events:none}
@@ -331,7 +331,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 
 <script>
 (function(){
-  var FRAME_IN=1.2, MAT_IN=3;
+  var FRAME_IN=0.9, MAT_IN=3.25;
   var file=document.getElementById('wallFile'), drop=document.getElementById('wallDrop'), scene=document.getElementById('wallScene'),
       room=document.getElementById('wallRoom'), art=document.getElementById('wallArt'), mat=document.getElementById('wallMat'),
       ft=document.getElementById('wallFt'), ftOut=document.getElementById('wallFtOut'), sizes=document.getElementById('wallSizes'),
@@ -344,7 +344,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     var pct=Math.min(95,(tw/wallIn)*100);
     art.style.width=pct+'%';
     art.style.aspectRatio=tw+' / '+th;
-    art.style.padding=(FRAME_IN/tw*100)+'%';
+    art.style.padding=(FRAME_IN/wallIn*100)+'%'; /* % of the room width, same basis as the frame's own width */
     mat.style.padding=(MAT_IN/tw*100)+'%';
     art.style.left=(pos.x*100)+'%'; art.style.top=(pos.y*100)+'%';
     ftOut.textContent=(parseFloat(ft.value)%1?parseFloat(ft.value).toFixed(1):parseInt(ft.value,10))+' ft';
