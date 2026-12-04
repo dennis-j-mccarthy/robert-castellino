@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin", "/api", "/gift-series.html", "/punch-list.html"],
+      disallow: ["/admin", "/api", "/book/preview", "/gift-series.html", "/punch-list.html"],
     },
     sitemap: "https://robertcastellino.com/sitemap.xml",
   };
