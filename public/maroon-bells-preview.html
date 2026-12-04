@@ -158,7 +158,10 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
 .wall-art{position:absolute; box-sizing:border-box; transform:translate(-50%,-50%); background:#1c1c1c; box-shadow:0 2px 3px rgba(0,0,0,.35), 0 22px 40px -10px rgba(0,0,0,.6); cursor:grab; touch-action:none; user-select:none}
 .wall-art:active{cursor:grabbing}
 .wall-art .m{background:#f4f4f4; width:100%; height:100%; box-sizing:border-box}
-.wall-art img{width:100%; height:100%; object-fit:cover; object-position:center 42%; display:block; pointer-events:none}
+.wall-art img{width:100%; height:100%; object-fit:cover; object-position:center 42%; display:block; pointer-events:none; filter:brightness(var(--print-b,.82)) contrast(.96) saturate(.92)}
+.wall-art .m{position:relative; box-shadow:inset 0 1px 3px rgba(0,0,0,.18)}
+.wall-art .m::after{content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,0) 38%, rgba(0,0,0,.05) 100%)}
+.wall-art{filter:brightness(var(--frame-b,.92))}
 .wall-hint{position:absolute; left:14px; bottom:12px; font-size:10.5px; letter-spacing:.18em; text-transform:uppercase; color:rgba(236,230,218,.75); background:rgba(8,9,9,.55); backdrop-filter:blur(4px); padding:6px 10px; border-radius:999px; pointer-events:none}
 .wall-ctl{margin-top:22px}
 .wall-ctl .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
@@ -385,7 +388,7 @@ footer{border-top:1px solid var(--line); padding:48px 0 60px}
     if(!f||!/^image\//.test(f.type)) return;
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(f);
-    room.onload=function(){ drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); art.classList.remove('placed'); scene.classList.remove('placed','done'); document.getElementById('wallHint').classList.remove('off'); render(); };
+    room.onload=function(){ try{ var c=document.createElement('canvas'); c.width=64; c.height=64; var g=c.getContext('2d'); g.drawImage(room,0,0,64,64); var d=g.getImageData(0,0,64,64).data, sum=0; for(var i=0;i<d.length;i+=4){ sum+=0.2126*d[i]+0.7152*d[i+1]+0.0722*d[i+2]; } var L=sum/(d.length/4)/255; var pb=Math.min(.92,Math.max(.62,.58+L*.42)); art.style.setProperty('--print-b',pb.toFixed(2)); art.style.setProperty('--frame-b',Math.min(.98,Math.max(.78,.72+L*.32)).toFixed(2)); }catch(e){} drop.style.display='none'; scene.classList.add('on'); change.style.display=''; pos={x:.5,y:.42}; art.classList.add('cue'); art.classList.remove('placed'); scene.classList.remove('placed','done'); document.getElementById('wallHint').classList.remove('off'); render(); };
     room.src=url;
   }
   drop.addEventListener('click',function(){file.click();});
