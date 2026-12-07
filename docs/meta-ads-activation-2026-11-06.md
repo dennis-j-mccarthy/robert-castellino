@@ -133,3 +133,26 @@ on S3. Ads page PhaseUpdate rewritten for Nov 24. Next read Dec 1.
 
 **Stripe check 11/24 (Dennis):** 5 sales, not Meta's 6. PhaseUpdate and
 the thresholds (under $40 scale / near $60 hold) updated to Stripe's number.
+
+## 2026-12-07 — Dec 3 recalibration cut applied (Dennis: "yes")
+
+The Dec 3 plan (`docs/recalibration-2026-12-03/`) cut Meta to $12/day, warm audience only,
+but as of Dec 7 it had not been applied: the sales campaign was still $35/day with S3 (cold) running.
+Applied via the Meta Ads connector, then read back:
+
+| Object | Before | After |
+|---|---|---|
+| Campaign 120251946538980171 "Book · Sales …" daily_budget | 3500 | **1200** |
+| Ad set 120251946544010171 "S3 · Colorado home · 45+ · interests" | ACTIVE | **PAUSED** |
+| Ad set 120251946539640171 "S1 · Warm · Page engagers + followers" | ACTIVE | ACTIVE (unchanged, now the only live set) |
+| Ad set 120251946546940171 "S7 · Retargeting" | PAUSED | PAUSED (unchanged) |
+
+State at the change (last 14 days): sales campaign $487.15 spent, 8 Meta-attributed purchases.
+Pixel 1160986453259804 firing (20 Purchase events Nov 24 – Dec 6).
+
+Not done yet: no stop time set for the planned Dec 15 pause.
+Undo: daily_budget=3500 on the sales campaign; set S3 back to ACTIVE.
+
+Also note: Google purchase tracking (AW-18596018273 / "Book purchase") went live Dec 3, so the
+recalibration doc's "starts the day the purchase tracking is on" for Google search is already met
+(see `docs/google-ads/IMPORT-2026-11-25.md`).
