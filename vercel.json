@@ -1,5 +1,6 @@
 {
   "crons": [
-    { "path": "/api/creator/plan/run", "schedule": "0 19 * * 1" }
+    { "path": "/api/creator/plan/run", "schedule": "0 19 * * 1" },
+    { "path": "/api/creator/outreach/run", "schedule": "0 15 * * *" }
   ]
 }

@@ -3,6 +3,9 @@ import { getRunningNow } from "@/lib/creator/running-now";
 import { fmtDay, fmtTime, getPlanSettings, getWeeklyPlan, weekStart, WEEKDAYS, type PlanItem } from "@/lib/creator/plan";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import WeekClient from "./WeekClient";
+import PaceCard from "@/components/creator/PaceCard";
+import { getPace } from "@/lib/creator/pace";
+import { getWizard } from "@/lib/creator/wizard-store";
 import { BlogOne } from "@/lib/creator/blog-words";
 import { TZ } from "@/lib/creator/plan-types";
 
@@ -24,6 +27,7 @@ export default async function ThisWeek() {
     getRunningNow().catch(() => null),
     isDatabaseConfigured() ? prisma.socialDraft.findMany({ where: { status: "scheduled", scheduledAt: { gte: start, lt: new Date(start.getTime() + 7 * 86400000) } }, select: { id: true, caption: true, image: true, scheduledAt: true, platform: true } }).catch(() => []) : Promise.resolve([]),
   ]);
+  const pace = await getPace((await getWizard()).answers);
   const items = plan?.items ?? [];
   const open = items.filter((i) => i.state === "suggested" || i.state === "approved" || i.state === "drafted");
   const todayIdx = (() => { const d = new Date(); const wd = new Intl.DateTimeFormat("en-US", { timeZone: TZ, weekday: "short" }).format(d); return ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].indexOf(wd); })();
@@ -38,6 +42,7 @@ export default async function ThisWeek() {
       <h1>This week</h1>
       <p>{plan ? `Your plan for the week of ${fmtDay(start)}. ${open.length ? `${open.length} thing${open.length === 1 ? "" : "s"} need a look; everything else is set.` : "Nothing is waiting on you."}` : "No plan has been built for this week yet. It arrives every Monday at noon from your Plan, or you can build it now."}</p>
 
+      {pace.set && pace.behind.length > 0 && <PaceCard pace={pace} />}
       <div className="wk-grid">
         <section className="tl-card wk-card">
           <h4>The week ahead</h4>
