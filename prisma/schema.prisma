@@ -380,3 +380,94 @@ model WeeklyPlan {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
 }
+
+// ── The four-phase wizard (Identity, Plumbing, Messaging, Outreach) ──
+// One row per business. Answers are JSON (lib/creator/wizard-types.ts);
+// approved maps a step id to the time it was approved. Approved answers are
+// also written into the real tabs (BrandEssence, Pillar, BlogSettings…).
+model StudioWizard {
+  tenant     String   @id @default("default")
+  answers    Json     @default("{}")
+  approved   Json     @default("{}")
+  skipped    String[] @default([])
+  /// Homework email settings and state (lib/creator/homework.ts)
+  homework   Json     @default("{}")
+  /// Read-only share link for the one-pager
+  shareToken String?  @unique
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Every homework email sent, with open / click tracking by token.
+model HomeworkEmail {
+  id        String    @id @default(cuid())
+  tenant    String    @default("default")
+  kind      String // welcome | step | nudge | final
+  stepId    String?
+  to        String
+  subject   String
+  token     String    @unique
+  sentAt    DateTime  @default(now())
+  openedAt  DateTime?
+  clickedAt DateTime?
+
+  @@index([tenant, sentAt])
+}
+
+// Testimonials, collected from customers with their consent. Never written
+// or invented by the studio. 1-3 stars are kept private (status "private").
+model Testimonial {
+  id              String    @id @default(cuid())
+  tenant          String    @default("default")
+  askId           String?
+  name            String
+  email           String?
+  /// Role or town, as the customer typed it
+  role            String    @default("")
+  stars           Int
+  before          String    @default("")
+  why             String    @default("")
+  after           String    @default("")
+  recommend       String    @default("")
+  /// The tightened quote; only shown once the customer approved it
+  quote           String    @default("")
+  quoteApprovedAt DateTime?
+  /// full | initial | anonymous
+  consent         String
+  consentAt       DateTime
+  photoUrl        String?
+  videoUrl        String?
+  /// new | approved | hidden | private
+  status          String    @default("new")
+  starred         Boolean   @default(false)
+  pillarId        String?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([tenant, status, createdAt])
+}
+
+// One customer the owner asked for a testimonial: ask, reminder at 3 days,
+// final at 7; stops when they reply.
+model TestimonialAsk {
+  id         String    @id @default(cuid())
+  tenant     String    @default("default")
+  name       String
+  email      String
+  /// job-done | purchase | days-after
+  trigger    String    @default("job-done")
+  /// When the first ask goes out
+  dueAt      DateTime
+  /// The owner's personal note (AI can draft it)
+  note       String    @default("")
+  token      String    @unique
+  /// scheduled | asked | reminded | final | replied | stopped
+  status     String    @default("scheduled")
+  askedAt    DateTime?
+  remindedAt DateTime?
+  finalAt    DateTime?
+  repliedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([tenant, status, dueAt])
+}

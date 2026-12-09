@@ -12,6 +12,8 @@ import {
 import { loadPillars } from "@/lib/creator/pillar-store";
 import { getTone } from "@/lib/creator/tone-store";
 import { studio } from "@/studio.config";
+import { prisma, isDatabaseConfigured } from "@/lib/prisma";
+import type { WizardAnswers } from "@/lib/creator/wizard-types";
 
 /*
   ONE brand context for every generator (titles, the musing writer, captions,
@@ -36,12 +38,14 @@ export interface BrandContext {
   messages: CoreMessage[];
   /** The chosen core message, when one was named. */
   message: CoreMessage | null;
+  /** Why · How · What from the wizard, with the why-first rule; "" until written */
+  why: string;
 }
 
 export async function loadBrandContext(
   opts: { pillarId?: string | null; messageId?: string | null } = {},
 ): Promise<BrandContext> {
-  const [essence, pillars, { tone }] = await Promise.all([getBrandEssence(), loadPillars(), getTone()]);
+  const [essence, pillars, { tone }, why] = await Promise.all([getBrandEssence(), loadPillars(), getTone(), whyBlock()]);
   const message = opts.messageId ? (essence.messages.find((m) => m.id === opts.messageId) ?? null) : null;
   const pillarId = opts.pillarId ?? message?.pillar ?? null;
   return {
@@ -52,7 +56,25 @@ export async function loadBrandContext(
     pillars,
     messages: essence.messages,
     message,
+    why,
   };
+}
+
+/*
+  The wizard's Identity answers, when written, and the rule every draft
+  follows: open with the why or a how principle before the product.
+*/
+async function whyBlock(): Promise<string> {
+  if (!isDatabaseConfigured()) return "";
+  const row = await prisma.studioWizard.findUnique({ where: { tenant: studio.site.tenant ?? "default" }, select: { answers: true } }).catch(() => null);
+  const a = (row?.answers ?? {}) as WizardAnswers;
+  const lines = [
+    a.why?.statement && `WHY: ${a.why.statement}`,
+    a.how?.principles?.length && `HOW (principles): ${a.how.principles.join("; ")}`,
+    a.what?.items?.length && `WHAT: ${a.what.items.map((i) => (i.tie ? `${i.name} (${i.tie})` : i.name)).join("; ")}`,
+  ].filter(Boolean);
+  if (!lines.length) return "";
+  return `WHY · HOW · WHAT:\n${lines.join("\n")}\nRULE: open every piece with the why or a how principle before naming any product or offer.`;
 }
 
 function lean(v: number, low: string, high: string): string {
@@ -110,6 +132,7 @@ export function brandSystemPrompt(
       `THE CORE MESSAGE FOR THIS PIECE: "${ctx.message.text}". Sample lines in the owner's voice (for register, not to copy):\n${ctx.message.captions.map((c) => `- ${c}`).join("\n")}`,
     );
   }
+  if (ctx.why) parts.push(ctx.why);
   if (opts.extra) parts.push(opts.extra);
   return parts.join("\n\n");
 }

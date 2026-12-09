@@ -30,6 +30,20 @@ export interface SiteFacts {
   domain: string;
   /** "Lafayette, Colorado" */
   location: string;
+  /** Which business this studio runs for. Every wizard, homework and testimonial row is keyed by it; default "default" */
+  tenant?: string;
+  /** Postal address for the CAN-SPAM footer on homework and testimonial emails */
+  postalAddress?: string;
+  /** Where the owner's homework emails go when the wizard has no address yet */
+  ownerEmail?: string;
+  /** Public path of the testimonial form (the site adds a thin route there); default "/say" */
+  testimonialPath?: string;
+  /** Public path of the read-only one-pager share page; default "/one-pager" */
+  onePagerPath?: string;
+  /** The "Book a call" button on the finish screen; default Built with AI's contact page */
+  bookCallUrl?: string;
+  /** Google review link for 4-5 star testimonials */
+  googleReviewUrl?: string;
 }
 
 export interface OfferFacts {
@@ -101,7 +115,7 @@ export interface SeoFacts {
   auditPages: string[];
 }
 
-export type ToolId = "essence" | "library" | "audience" | "search" | "blog" | "email" | "social" | "ads" | "leads" | "plan";
+export type ToolId = "essence" | "library" | "audience" | "setup" | "search" | "blog" | "email" | "social" | "ads" | "leads" | "testimonials" | "plan" | "one-pager";
 
 export interface ExtraPanel {
   id: string;

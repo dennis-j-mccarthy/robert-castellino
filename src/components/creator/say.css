@@ -1,0 +1,20 @@
+/* Public testimonial form, mobile-first, light. */
+.say { min-height: 100vh; background: #f4f5f7; padding: 150px 14px 40px; font-family: system-ui, -apple-system, sans-serif; color: #1d2430; }
+.say-card { --say-accent: #c8543f; max-width: 520px; margin: 0 auto; background: #fff; border: 1px solid #e3e6ea; border-radius: 14px; padding: 22px 18px 18px; }
+.say-head { display: flex; justify-content: center; margin-bottom: 14px; }
+.say-head img { max-height: 48px; width: auto; }
+.say-card h1 { font-size: 22px; line-height: 1.25; margin: 0 0 6px; }
+.say-card p { font-size: 15px; line-height: 1.5; color: #45505f; margin: 0 0 14px; }
+.say-stars { display: flex; justify-content: center; gap: 6px; margin: 6px 0 16px; }
+.say-stars button { font-size: 38px; line-height: 1; background: none; border: 0; color: #d4d8de; cursor: pointer; padding: 2px; }
+.say-stars button.is-on { color: var(--say-accent); }
+.say-field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; border: 0; padding: 0; }
+.say-field > span { font-weight: 600; font-size: 15px; }
+.say-input { font: inherit; font-size: 16px; border: 1px solid #cfd5dc; border-radius: 9px; padding: 10px 11px; width: 100%; box-sizing: border-box; }
+.say-consent label { display: flex; gap: 8px; align-items: center; font-size: 15px; padding: 4px 0; }
+.say-photo { width: 72px; height: 72px; object-fit: cover; border-radius: 50%; margin-top: 6px; }
+.say-btn { display: block; width: 100%; text-align: center; background: var(--say-accent); color: #fff; border: 0; border-radius: 10px; padding: 14px; font: 600 16px/1 system-ui, sans-serif; cursor: pointer; text-decoration: none; margin-top: 6px; }
+.say-btn:disabled { opacity: .6; }
+.say-err { color: #b42318 !important; }
+.say-fine { font-size: 12px !important; color: #8a929c !important; margin-top: 12px !important; }
+.say-hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
