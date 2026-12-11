@@ -37,7 +37,7 @@ export function normalizeSettings(raw: unknown): PlanSettings {
     blog: { cadence: (["off", "monthly", "twice-monthly"] as const).includes(r.blog?.cadence as never) ? r.blog!.cadence : d.blog.cadence },
     autonomy: (["draft", "publish-posts", "publish-all"] as const).includes(r.autonomy as never) ? (r.autonomy as Autonomy) : "draft",
     arrival: { day: dayOr(r.arrival?.day, d.arrival.day), time: timeOr(r.arrival?.time, d.arrival.time) },
-    notifyEmail: typeof r.notifyEmail === "string" ? r.notifyEmail.trim().slice(0, 160) : "",
+    notifyEmail: typeof r.notifyEmail === "string" ? r.notifyEmail.trim().slice(0, 320) : "",
   };
 }
 const timeOr = (v: unknown, d: string) => (typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : d);
@@ -299,7 +299,10 @@ export async function runWeeklyPlan(opts: { force?: boolean; weekOffset?: 0 | 1 
     `</table>${allLink ? `<p style="margin:14px 0 0">${btn(allLink, `Approve all ${links.size} posts`, true)}</p>` : ""}<p style="white-space:pre-line;font-size:14px;color:#45505f;margin:16px 0">${esc(summary)}</p>` +
     `<p><a href="${url}" style="display:inline-block;background:#15161c;color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-family:Arial,sans-serif;font-size:14px">Open the plan</a></p></div>`;
   try {
-    const sent = await adapters.notify.sendEmail({ to, subject: `Your week · ${fmtDay(start)}`, text, html });
+    // Several addresses (comma-separated in Plan) each get their own copy; approving from either is fine.
+    const list = to.split(/[,;\s]+/).filter((a) => a.includes("@"));
+    let sent = false;
+    for (const addr of list) sent = (await adapters.notify.sendEmail({ to: addr, subject: `Your week · ${fmtDay(start)}`, text, html })) || sent;
     if (!sent) return { weekStart: start.toISOString(), items: items.length, emailed: false, to, reason: "email not configured" };
     await prisma.weeklyPlan.update({ where: { weekStart: start }, data: { emailedTo: to, emailedAt: new Date() } });
     return { weekStart: start.toISOString(), items: items.length, emailed: true, to };
