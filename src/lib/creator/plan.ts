@@ -20,6 +20,7 @@ import { studio } from "@/studio.config";
 */
 
 export * from "./plan-types";
+import { approveLink, draftPlanPosts } from "./plan-approve";
 import { DEFAULT_PLAN, TZ, WEEKDAYS, type Autonomy, type PlanItem, type PlanItemState, type PlanSettings, type Weekday } from "./plan-types";
 
 /* ───────── settings ───────── */
@@ -249,7 +250,7 @@ export function summarize(items: PlanItem[], settings: PlanSettings): string {
   if (email) lines.push(`A note to send · ${WEEKDAYS[email.day]}`);
   const leads = items.find((i) => i.kind === "leads");
   if (leads) lines.push("Leads search");
-  lines.push(settings.autonomy === "draft" ? "Everything waits for your approval." : settings.autonomy === "publish-posts" ? "Posts go on their own; the rest waits for you." : "Everything goes unless you stop it.");
+  lines.push(settings.autonomy === "draft" ? "Every post waits for your click: Approve in this email, or in the creator suite." : settings.autonomy === "publish-posts" ? "Posts go on their own; the rest waits for you." : "Everything goes unless you stop it.");
   return lines.join("\n");
 }
 
@@ -266,7 +267,8 @@ export async function runWeeklyPlan(opts: { force?: boolean; weekOffset?: 0 | 1 
   const settings = await getPlanSettings();
   const start = weekStart(new Date(), opts.weekOffset === 1);
   const existing = await getWeeklyPlan(start);
-  const items = existing && !opts.force ? existing.items : await buildWeeklyPlan(settings, start);
+  const built = existing && !opts.force ? existing.items : await buildWeeklyPlan(settings, start);
+  const items = await draftPlanPosts(built, start.toISOString()); // photo + caption per post slot, waiting for a click
   const summary = summarize(items, settings);
   await saveWeeklyPlan(start, items, summary);
 
@@ -275,17 +277,26 @@ export async function runWeeklyPlan(opts: { force?: boolean; weekOffset?: 0 | 1 
   if (existing?.emailedAt && !opts.force) return { weekStart: start.toISOString(), items: items.length, emailed: false, to, reason: "already emailed" };
 
   const url = `${SITE.url}/creator`;
+  const links = new Map<string, { approve: string; skip: string }>();
+  for (const i of items) {
+    if (i.kind !== "post" || !i.draftId || i.state !== "drafted") continue;
+    const [a, k] = await Promise.all([approveLink({ action: "approve", draftId: i.draftId }), approveLink({ action: "skip", draftId: i.draftId })]);
+    if (a && k) links.set(i.id, { approve: a, skip: k });
+  }
+  const allLink = links.size > 1 ? await approveLink({ action: "all", week: start.toISOString() }) : null;
+  const btn = (href: string, label: string, dark: boolean) => `<a href="${href}" style="display:inline-block;margin:6px 6px 0 0;padding:7px 12px;border-radius:6px;font-family:Arial,sans-serif;font-size:13px;text-decoration:none;${dark ? "background:#15161c;color:#fff" : "border:1px solid #ccc;color:#1b1b1f"}">${label}</a>`;
   const text =
     `Your week, ${fmtDay(start)}\n\n` +
-    items.map((i) => `• ${fmtDay(i.at)} ${fmtTime(i.at)} — ${i.title}${i.note ? ` (${i.note})` : ""}`).join("\n") +
+    items.map((i) => `• ${fmtDay(i.at)} ${fmtTime(i.at)} — ${i.title}${i.note ? ` (${i.note})` : ""}${i.caption ? `\n  "${i.caption}"` : ""}${links.get(i.id) ? `\n  Approve: ${links.get(i.id)!.approve}\n  Skip: ${links.get(i.id)!.skip}` : ""}`).join("\n") +
+    (allLink ? `\n\nApprove all posts: ${allLink}` : "") +
     `\n\n${summary}\n\nOpen the plan: ${url}\n`;
   const html =
     `<div style="font-family:Georgia,serif;font-size:16px;line-height:1.55;color:#1b1b1f;max-width:560px">` +
     `<p style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#b9871f;margin:0 0 6px">Creator studio · your week</p>` +
     `<h2 style="margin:0 0 14px;font-weight:600">Week of ${fmtDay(start)}</h2>` +
     `<table style="border-collapse:collapse;width:100%">` +
-    items.map((i) => `<tr><td style="padding:8px 0;border-top:1px solid #eee;color:#6b665a;font-size:13px;white-space:nowrap;vertical-align:top">${fmtDay(i.at)}<br>${fmtTime(i.at)}</td><td style="padding:8px 12px;border-top:1px solid #eee;vertical-align:top">${i.image ? `<img src="${i.image.url}" width="44" height="44" style="border-radius:6px;float:left;margin-right:10px;object-fit:cover">` : ""}<b>${esc(i.title)}</b>${i.note ? `<br><span style="font-size:13px;color:#6b665a">${esc(i.note)}</span>` : ""}</td></tr>`).join("") +
-    `</table><p style="white-space:pre-line;font-size:14px;color:#45505f;margin:16px 0">${esc(summary)}</p>` +
+    items.map((i) => `<tr><td style="padding:8px 0;border-top:1px solid #eee;color:#6b665a;font-size:13px;white-space:nowrap;vertical-align:top">${fmtDay(i.at)}<br>${fmtTime(i.at)}</td><td style="padding:8px 12px;border-top:1px solid #eee;vertical-align:top">${i.image ? `<img src="${i.image.url}" width="44" height="44" style="border-radius:6px;float:left;margin-right:10px;object-fit:cover">` : ""}<b>${esc(i.title)}</b>${i.note ? `<br><span style="font-size:13px;color:#6b665a">${esc(i.note)}</span>` : ""}${i.caption ? `<div style="clear:both;margin-top:8px;padding:10px 12px;background:#f6f4ef;border-radius:6px;font-size:14px;white-space:pre-line">${esc(i.caption)}</div>` : ""}${i.caption && i.image ? `<img src="${i.image.url}" width="240" style="display:block;margin-top:8px;border-radius:6px;max-width:100%">` : ""}${links.get(i.id) ? btn(links.get(i.id)!.approve, "Approve &amp; schedule", true) + btn(links.get(i.id)!.skip, "Skip", false) : ""}</td></tr>`).join("") +
+    `</table>${allLink ? `<p style="margin:14px 0 0">${btn(allLink, `Approve all ${links.size} posts`, true)}</p>` : ""}<p style="white-space:pre-line;font-size:14px;color:#45505f;margin:16px 0">${esc(summary)}</p>` +
     `<p><a href="${url}" style="display:inline-block;background:#15161c;color:#fff;text-decoration:none;padding:10px 16px;border-radius:6px;font-family:Arial,sans-serif;font-size:14px">Open the plan</a></p></div>`;
   try {
     const sent = await adapters.notify.sendEmail({ to, subject: `Your week · ${fmtDay(start)}`, text, html });
