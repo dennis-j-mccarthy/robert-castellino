@@ -11,7 +11,8 @@ export default function AdminLoginPage() {
     setBusy(true);
     setError(null);
     const fd = new FormData(e.currentTarget);
-    const next = new URLSearchParams(window.location.search).get("next") || "/admin";
+    const raw = new URLSearchParams(window.location.search).get("next");
+    const next = raw && raw.startsWith("/") && !raw.startsWith("//") ? raw : "/creator";
     try {
       const res = await fetch("/api/admin/login", {
         method: "POST",
