@@ -61,6 +61,7 @@ export const studio: StudioConfig = {
     adAccountId: "1788471615529613",
     campaignId: "120251354161250171",
     preferredPageHint: "castellino",
+    postsSince: "2026-10-20", // the studio's first post; older Page posts came from other tools
   },
   seo: { auditPages: ["/", "/book", "/musings", "/gallery"] },
   keywordKinds: [

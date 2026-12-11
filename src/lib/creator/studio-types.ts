@@ -108,6 +108,8 @@ export interface MetaFacts {
   campaignId?: string | null;
   /** Substring that picks the right Page when the token sees several */
   preferredPageHint?: string | null;
+  /** Posts board: hide Page posts published before this date (YYYY-MM-DD), e.g. when the studio started posting; omit to show all */
+  postsSince?: string | null;
 }
 
 export interface SeoFacts {

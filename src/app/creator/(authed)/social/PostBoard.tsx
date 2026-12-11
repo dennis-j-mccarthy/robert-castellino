@@ -4,6 +4,7 @@ import { fmtDay, fmtTime } from "@/lib/creator/plan";
 import { listPublishedPosts, listScheduledPosts } from "@/lib/studio-meta/graph";
 import { getConnection, isConnected } from "@/lib/studio-meta/store";
 import PostCards, { type PostCard } from "./PostCards";
+import { studio } from "@/studio.config";
 
 /*
   Posts leads with every post as a card, 4 across like the Blog, with filter
@@ -31,7 +32,9 @@ export async function loadPosts(): Promise<PostCard[]> {
   const seen = new Set<string>();
   const cards: PostCard[] = [];
 
+  const since = studio.meta.postsSince ? new Date(`${studio.meta.postsSince}T00:00:00Z`).getTime() : 0;
   for (const p of published) {
+    if (since && p.createdAt && p.createdAt.getTime() < since) continue; // older Page posts predate the studio
     const row = byMeta.get(p.id) ?? byMeta.get(p.id.split("_")[1] ?? "");
     if (row) seen.add(row.id);
     cards.push({
