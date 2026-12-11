@@ -135,6 +135,13 @@ function pickPlates(items: LibraryItem[], n: number, seed: number): LibraryItem[
     const pick = list[(seed * 7 + i) % list.length];
     if (!out.includes(pick)) out.push(pick);
   }
+  // Small pillars can collide above; top up so every slot gets a photo.
+  for (let i = 0; out.length < n && i < all.length; i++) {
+    const pick = all[(seed * 7 + i) % all.length];
+    if (!out.includes(pick)) out.push(pick);
+  }
+  // Fewer photos than slots: repeat rather than leave a slot blank.
+  for (let i = 0; out.length < n; i++) out.push(all[i % all.length]);
   return out.slice(0, n);
 }
 
