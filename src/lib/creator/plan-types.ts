@@ -52,5 +52,8 @@ export interface PlanItem {
   pillarId?: string | null;
   /** Deep link into the tool with the slot prefilled. */
   href: string;
+  /** Posts: the SocialDraft written for this slot on Monday (approve-by-email). */
+  draftId?: string;
+  caption?: string;
 }
 
