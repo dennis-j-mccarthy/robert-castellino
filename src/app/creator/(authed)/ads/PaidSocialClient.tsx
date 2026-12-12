@@ -508,7 +508,7 @@ function StageModal({ concept, set, plates, adsets, onClose, onDone, onError }: 
   const [headline, setHeadline] = useState(concept.t);
   const [message, setMessage] = useState(concept.pt);
   const [description, setDescription] = useState(concept.d);
-  const [imageUrl, setImageUrl] = useState(plates.some((p) => p.src === concept.plate.src) ? concept.plate.src : (plates[0]?.src ?? ""));
+  const [imageUrl, setImageUrl] = useState(plates.some((p) => p.src === concept.plate.src) || concept.plate.src.startsWith("/gift-series/ads/") ? concept.plate.src : (plates[0]?.src ?? ""));
   const [adsetId, setAdsetId] = useState(adsets[0]?.id ?? "");
   const [saving, setSaving] = useState(false);
 
@@ -529,7 +529,7 @@ function StageModal({ concept, set, plates, adsets, onClose, onDone, onError }: 
       <div className="ui-modal__card cr-modal cr-modal--wide" onClick={(e) => e.stopPropagation()}>
         <div className="tl-eyebrow">Concept → Meta</div>
         <h3>Put in Meta, switched off</h3>
-        <p className="cr-modal__p">Concept #{String(concept.n).padStart(2, "0")} · {set.title}. Goes into the book campaign <b>switched off</b>, with the plate the review used ({concept.plate.label} · p.{concept.plate.page}). Same name here and in Ads Manager.</p>
+        <p className="cr-modal__p">Concept #{String(concept.n).padStart(2, "0")} · {set.title}. Goes into the book campaign <b>switched off</b>, with the plate the review used ({concept.plate.label}{concept.plate.page ? ` · p.${concept.plate.page}` : ""}). Same name here and in Ads Manager.</p>
         <label className="ui-label">Ad name (what you will see in Meta)</label>
         <input className="ui-input" value={name} onChange={(e) => setName(e.target.value)} />
         <div className="cr-form2">
@@ -580,7 +580,7 @@ function ConceptCard({ concept: c, live, busy, onPutIn, onOn, onOff, onPullOut }
         {inMeta
           ? <span className={`ui-pill ui-pill--${running ? "active" : "paused"}`}>{running ? `In Meta · ${running} running` : `In Meta · ${live.length} switched off`}</span>
           : <span className="ui-pill ui-pill--bench">Not in Meta</span>}
-        <span className="tl-concept__plate">{c.plate.label} · p.{c.plate.page}</span>
+        <span className="tl-concept__plate">{c.plate.label}{c.plate.page ? ` · p.${c.plate.page}` : ""}</span>
       </div>
 
       <div className="tl-fb">

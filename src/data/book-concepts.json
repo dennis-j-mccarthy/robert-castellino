@@ -426,5 +426,78 @@
    }
   ],
   "title": "Colorado on your coffee table"
+ },
+ {
+  "set": "X",
+  "title": "Still time for Christmas",
+  "goal": "Book · Christmas deadline: book inset on the plates, order by Dec 16 (drafts, Dec 12)",
+  "ads": [
+   {
+    "n": 38,
+    "t": "Still Time for Christmas",
+    "pt": "For everyone who loves these mountains, a gift that reveals their hidden heart: 84 of Robert Castellino's Colorado plates in one 11-inch book. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Signed copy · $49.95",
+    "plate": {
+     "src": "/gift-series/ads/xmas-01-aspens.jpg",
+     "label": "Aspens in the Mist, RMNP",
+     "page": 67
+    }
+   },
+   {
+    "n": 39,
+    "t": "The Colorado Gift That Arrives by Christmas",
+    "pt": "Silent canyons. Aspens burning gold. Morning light on ancient stone. Fifty years of Colorado, in one signed book. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Order by Dec 16",
+    "plate": {
+     "src": "/gift-series/ads/xmas-02-cliff-palace.jpg",
+     "label": "Cliff Palace, Mesa Verde",
+     "page": 39
+    }
+   },
+   {
+    "n": 40,
+    "t": "Seasons of Fire and Snow, Under the Tree",
+    "pt": "Blazing autumn aspens. Winter's deep hush. Colorado through every season, in every light, in a book they'll keep on the coffee table for years. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Signed copy · $49.95",
+    "plate": {
+     "src": "/gift-series/ads/xmas-03-maroon-bells.jpg",
+     "label": "Autumn, Maroon Bells",
+     "page": 53
+    }
+   },
+   {
+    "n": 41,
+    "t": "A Colorado Christmas Gift",
+    "pt": "The Flatirons under fresh snow, Robert's home ground. Give someone the Colorado he has spent fifty years waiting for. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Order by Dec 16",
+    "plate": {
+     "src": "/gift-series/ads/xmas-04-flatirons-winter.jpg",
+     "label": "The Flatirons in winter",
+     "page": 0
+    }
+   },
+   {
+    "n": 42,
+    "t": "Last Call for Christmas Delivery",
+    "pt": "Winter light breaking over a Colorado ridge, and 83 more plates like it. A signed coffee table book for the person who has everything. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Signed copy · $49.95",
+    "plate": {
+     "src": "/gift-series/ads/xmas-05-winter-sunburst.jpg",
+     "label": "Winter sunburst",
+     "page": 0
+    }
+   },
+   {
+    "n": 43,
+    "t": "For the One Who Has Everything",
+    "pt": "They have the gear and the trail maps. They don't have Colorado the way Robert Castellino has seen it for fifty years. A signed, 116-page book. Signed by Robert and shipped from his Boulder studio. Order by Dec 16 for Christmas delivery.",
+    "d": "Order by Dec 16",
+    "plate": {
+     "src": "/gift-series/ads/xmas-06-sievers-snowmass.jpg",
+     "label": "Snowmass",
+     "page": 0
+    }
+   }
+  ]
  }
 ]
