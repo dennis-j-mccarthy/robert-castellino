@@ -37,6 +37,7 @@ export default async function PaidSocialPage() {
   const lib = await loadLibrary();
   const plates = lib.items.filter((i) => i.inBook && !i.mockup).map((i) => ({ src: i.src, label: i.title ?? i.label, page: i.bookPage }));
   const bookPages = await bookPagesByAdId(plates);
+  const xmas = CONCEPT_SETS.find((s) => s.set === "X");
   return (
     <section className="admin-page cr-page">
       <div className="tl-eyebrow">Ads</div>
@@ -46,6 +47,22 @@ export default async function PaidSocialPage() {
         level. Ads are created switched off and only from plates that are in the book. {CONCEPT_COUNT} concepts on the
         bench · campaign <code>{BOOK_CAMPAIGN_ID}</code>.
       </p>
+      {xmas && (
+        <section className="ui-list" id="christmas" style={{ margin: "18px 0 28px" }}>
+          <div className="tl-subrule">
+            <span><b>New: {xmas.title}</b> · {xmas.ads.length} ads · order by Dec 16</span>
+            <span>· <a href="#concepts">See them as Facebook ads ↓</a></span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))", gap: 12 }}>
+            {xmas.ads.map((c) => (
+              <a key={c.n} href={`#concept-${c.n}`} title={c.t} style={{ display: "block" }}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={c.plate.src} alt={c.t} style={{ width: "100%", aspectRatio: "1 / 1", objectFit: "cover", borderRadius: 8, display: "block" }} />
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
       <PhaseUpdate />
       <RunningNow />
       <NextSteps />
