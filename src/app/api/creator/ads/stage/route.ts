@@ -38,8 +38,10 @@ export async function POST(req: Request) {
   }
 
   const [lib, market] = await Promise.all([loadLibrary(), getInMarket()]);
+  // Finished ad images (book plate + cover inset + banner) live in /gift-series/ads/.
   const plate = lib.items.find((i) => i.src === body.imageUrl);
-  if (!plate || !plate.inBook || plate.mockup)
+  const isAdImage = /^\/gift-series\/ads\/[\w.-]+\.jpg$/.test(body.imageUrl);
+  if (!isAdImage && (!plate || !plate.inBook || plate.mockup))
     return NextResponse.json({ error: "Book ads only use plates that are in the book." }, { status: 400 });
   if (!market.adsets.some((s) => s.id === body.adsetId))
     return NextResponse.json({ error: "Pick an audience from the book campaign." }, { status: 400 });
