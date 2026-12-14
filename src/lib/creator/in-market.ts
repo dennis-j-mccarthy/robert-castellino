@@ -19,7 +19,7 @@ import {
   is fresh.
 */
 
-export const BOOK_CAMPAIGN_ID = process.env.META_BOOK_CAMPAIGN_ID || "120251354161250171";
+export const BOOK_CAMPAIGN_ID = process.env.META_BOOK_CAMPAIGN_ID || "120251946538980171"; // sales campaign (the traffic campaign 120251354161250171 until Dec 14)
 const TTL_MS = 5 * 60 * 1000;
 
 /** Plain-language state of one ad, derived from Meta's effective_status + its own switch. */
