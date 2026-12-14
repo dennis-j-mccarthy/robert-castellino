@@ -94,7 +94,7 @@ export default function PaidSocialClient({ sets, plates, bookPages }: Props) {
   const [notice, setNotice] = useState<NoticeState>(null);
   const [previews, setPreviews] = useState<PreviewCache>({});
   const [confirm, setConfirm] = useState<Confirm | null>(null);
-  const [open, setOpen] = useState<string>(sets[0]?.set ?? "");
+  const [open, setOpen] = useState<string>((sets.find((s) => s.set === "X") ?? sets[0])?.set ?? "");
   const [stage, setStage] = useState<{ c: Concept; set: ConceptSet } | null>(null);
   const inflight = useRef(new Set<string>());
 
