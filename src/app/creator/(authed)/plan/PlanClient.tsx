@@ -99,7 +99,7 @@ export default function PlanClient({ initial, nextPlan }: { initial: PlanSetting
             ))}
             <input className="pl-time" type="time" value={s.arrival.time} onChange={(e) => up("arrival", { time: e.target.value })} />
           </div>
-          <input className="pl-input" type="email" placeholder="Send it to… (email)" value={s.notifyEmail} onChange={(e) => setS({ ...s, notifyEmail: e.target.value })} onBlur={() => save(s)} />
+          <input className="pl-input" type="email" multiple placeholder="Send it to… (emails, comma-separated)" value={s.notifyEmail} onChange={(e) => setS({ ...s, notifyEmail: e.target.value })} onBlur={() => save(s)} />
           <p className="pl-hint">Right now the plan is built and sent Mondays at noon Mountain time. The day and time here are what next version will honour.</p>
         </Dial>
         <div className="pl-state" aria-live="polite">{state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Could not save. Try again." : ""}</div>
