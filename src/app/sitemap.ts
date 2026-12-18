@@ -1,6 +1,13 @@
 import type { MetadataRoute } from "next";
 import { getAllMusings } from "@/lib/data-source";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { cachedPublic } from "@/lib/public-cache";
+
+// Published landing pages (cached: crawlers fetch the sitemap often).
+const readLanding = cachedPublic("sitemap-landing", async () => {
+  const rows = await prisma.landingPage.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } });
+  return rows.map((r) => ({ slug: r.slug, updatedAt: r.updatedAt.toISOString() }));
+});
 
 const base = "https://robertcastellino.com";
 
@@ -42,8 +49,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   let landing: MetadataRoute.Sitemap = [];
   if (isDatabaseConfigured()) {
     try {
-      const rows = await prisma.landingPage.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } });
-      landing = rows.map((r) => ({ url: `${base}/for/${r.slug}`, lastModified: r.updatedAt, changeFrequency: "monthly" as const, priority: 0.8 }));
+      const rows = await readLanding();
+      landing = rows.map((r) => ({ url: `${base}/for/${r.slug}`, lastModified: new Date(r.updatedAt), changeFrequency: "monthly" as const, priority: 0.8 }));
     } catch {
       landing = [];
     }

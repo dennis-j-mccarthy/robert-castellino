@@ -17,6 +17,7 @@
  */
 
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { cachedPublic } from "@/lib/public-cache";
 import {
   MUSINGS as STATIC_MUSINGS,
   CAT_META,
@@ -56,15 +57,20 @@ export function rowToMusing(r: {
   };
 }
 
+// Published musings, mapped (plain data, so it survives the cache).
+const readMusings = cachedPublic("musings", async () => {
+  const rows = await prisma.musing.findMany({
+    where: { published: true },
+    orderBy: [{ order: "asc" }, { id: "asc" }],
+  });
+  return rows.map(rowToMusing);
+});
+
 export async function getAllMusings(): Promise<Musing[]> {
   if (!isDatabaseConfigured()) return STATIC_MUSINGS;
   try {
-    const rows = await prisma.musing.findMany({
-      where: { published: true },
-      orderBy: [{ order: "asc" }, { id: "asc" }],
-    });
-    if (rows.length === 0) return STATIC_MUSINGS;
-    return rows.map(rowToMusing);
+    const musings = await readMusings();
+    return musings.length === 0 ? STATIC_MUSINGS : musings;
   } catch {
     return STATIC_MUSINGS;
   }
@@ -89,28 +95,33 @@ export async function getMusingNeighbors(
 
 // ───────── COLLECTIONS ─────────
 
+// Published collections with their photos, mapped (plain data).
+const readCollections = cachedPublic("collections", async (): Promise<Collection[]> => {
+  const rows = await prisma.collection.findMany({
+    where: { published: true },
+    orderBy: { order: "asc" },
+    include: {
+      photos: { orderBy: { order: "asc" } },
+    },
+  });
+  return rows.map((c) => ({
+    slug: c.slug,
+    label: c.label,
+    intro: c.intro,
+    photos: c.photos.map((p) => ({
+      img: p.img,
+      title: p.title,
+      loc: p.loc,
+      blurb: p.blurb,
+    })),
+  }));
+});
+
 export async function getAllCollections(): Promise<Collection[]> {
   if (!isDatabaseConfigured()) return STATIC_COLLECTIONS;
   try {
-    const rows = await prisma.collection.findMany({
-      where: { published: true },
-      orderBy: { order: "asc" },
-      include: {
-        photos: { orderBy: { order: "asc" } },
-      },
-    });
-    if (rows.length === 0) return STATIC_COLLECTIONS;
-    return rows.map((c) => ({
-      slug: c.slug,
-      label: c.label,
-      intro: c.intro,
-      photos: c.photos.map((p) => ({
-        img: p.img,
-        title: p.title,
-        loc: p.loc,
-        blurb: p.blurb,
-      })),
-    }));
+    const collections = await readCollections();
+    return collections.length === 0 ? STATIC_COLLECTIONS : collections;
   } catch {
     return STATIC_COLLECTIONS;
   }

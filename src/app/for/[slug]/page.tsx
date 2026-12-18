@@ -6,6 +6,7 @@ import { BOOK } from "@/data/pricing";
 import { getSession } from "@/lib/auth";
 import { markdownToHtml, type LandingSections } from "@/lib/creator/landing";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { cachedPublic } from "@/lib/public-cache";
 
 /*
   Landing pages (Search → Landing pages in the studio). One page per search
@@ -19,12 +20,21 @@ export const dynamic = "force-dynamic";
 const SITE_URL = "https://robertcastellino.com";
 type Faq = { q: string; a: string };
 
+// Published pages come from the public cache (src/lib/public-cache.ts): ad
+// clicks and crawlers no longer query the database on every visit. A draft
+// is read fresh, and only for a signed-in admin.
+const readPublished = cachedPublic("landing-page", async (slug: string) => {
+  const page = await prisma.landingPage.findUnique({ where: { slug } });
+  return page?.published ? JSON.parse(JSON.stringify(page)) as typeof page : null;
+});
+
 async function load(slug: string) {
   if (!isDatabaseConfigured()) return null;
+  const published = await readPublished(slug).catch(() => null);
+  if (published) return { page: published, preview: false };
+  if (!(await getSession())) return null;
   const page = await prisma.landingPage.findUnique({ where: { slug } }).catch(() => null);
-  if (!page) return null;
-  if (page.published) return { page, preview: false };
-  return (await getSession()) ? { page, preview: true } : null;
+  return page ? { page, preview: !page.published } : null;
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
