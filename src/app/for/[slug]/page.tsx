@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { PixelEvent } from "@/components/meta-pixel";
 import { BOOK } from "@/data/pricing";
 import { getSession } from "@/lib/auth";
 import { markdownToHtml, type LandingSections } from "@/lib/creator/landing";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { isPrintPage } from "@/lib/print-page";
 import { cachedPublic } from "@/lib/public-cache";
 
 /*
@@ -59,6 +60,8 @@ export default async function LandingRoute({ params }: { params: Promise<{ slug:
   const hit = await load(slug);
   if (!hit) notFound();
   const { page, preview } = hit;
+  // Print pages for ads share this table but have their own layout.
+  if (isPrintPage(page.sections)) redirect(`/prints/${page.slug}`);
   const s = (page.sections ?? null) as LandingSections | null;
   const faq = (Array.isArray(page.faq) ? page.faq : []) as Faq[];
   const buy = `/book?code=${encodeURIComponent(BOOK.promo.code)}&utm_source=landing&utm_campaign=${encodeURIComponent(page.slug)}`;

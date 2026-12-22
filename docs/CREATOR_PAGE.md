@@ -429,3 +429,14 @@ To change the studio everywhere: edit in creator-studio, then in each site
 `bash ../creator-studio/sync.sh && npx tsc --noEmit`, commit, let Vercel
 build. Castellino is the source of record while the shared repo settles:
 edit here, then re-import (see the repo README).
+
+## 2026-12-22 — Print pages for ads
+
+- Ads → Print pages (`/creator/ads/prints`): pick gallery prints, order them,
+  publish at `/prints/<slug>`. Swapping prints keeps the address.
+- `?art=<image file name without extension>` opens the page with that print,
+  so several ads can share one page. "Copy ad link" builds it.
+- Stored as `LandingPage` rows whose `sections` JSON has a `prints` array
+  (`src/lib/print-page.ts`), so there is no migration. `/for/<slug>` redirects.
+- Pages are noindex and out of the sitemap, with no email popup. A sale keeps
+  the page slug as `adPage` in the Stripe metadata.

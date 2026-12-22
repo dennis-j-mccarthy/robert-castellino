@@ -18,9 +18,11 @@ type Props = {
     img: string;
     blurb?: string;
   } | null;
+  /** Slug of the ad page the order started on, kept on the Stripe order. */
+  adPage?: string;
 };
 
-export function PrintModal({ open, onClose, image }: Props) {
+export function PrintModal({ open, onClose, image, adPage }: Props) {
   const [sizeIdx, setSizeIdx] = useState(2);
   const [qty, setQty] = useState(1);
   const [busy, setBusy] = useState(false);
@@ -69,6 +71,7 @@ export function PrintModal({ open, onClose, image }: Props) {
           img: image.img,
           sizeLabel: size.label,
           qty,
+          adPage,
         }),
       });
       const data = (await res.json()) as { url?: string; error?: string };
