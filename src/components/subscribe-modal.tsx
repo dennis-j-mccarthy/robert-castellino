@@ -42,14 +42,13 @@ function remember(state: keyof typeof SUPPRESS_DAYS) {
 export function SubscribeModal() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [joined, setJoined] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isAdmin = pathname?.startsWith("/admin") ?? false;
   // The /book landing page is the ad destination — no list-capture popup there.
   const isBook = pathname?.startsWith("/book") ?? false;
-  // /free-book already has the same form on the page.
-  const isFreeBook = pathname === "/free-book";
+  // /free-book has the same form on the page, and its thank-you page comes after it.
+  const isFreeBook = pathname?.startsWith("/free-book") ?? false;
 
   const openModal = useCallback((auto: boolean) => {
     if (auto) {
@@ -109,10 +108,10 @@ export function SubscribeModal() {
       window.removeEventListener("keydown", onKey);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, joined]);
+  }, [open]);
 
   function dismiss() {
-    if (!joined) remember("dismissed");
+    remember("dismissed");
     setOpen(false);
   }
 
@@ -147,11 +146,11 @@ export function SubscribeModal() {
           inputRef={inputRef}
           onDone={() => {
             remember("subscribed");
-            setJoined(true);
+            setOpen(false);
           }}
         />
         <button type="button" className="submodal__skip" onClick={dismiss}>
-          {joined ? "Close" : "No thanks"}
+          No thanks
         </button>
       </div>
     </div>

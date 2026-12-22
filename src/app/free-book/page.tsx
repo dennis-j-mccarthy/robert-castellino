@@ -30,7 +30,11 @@ export default function FreeBookPage() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="freebook__cover" src={FREE_BOOK.cover} alt={`Cover of ${FREE_BOOK.title}`} width={900} height={1200} />
         <div>
-          <span className="kicker kicker--gold">A free book from Robert</span>
+          <div className="freebook__by">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={FREE_BOOK.portrait} alt="Robert Castellino" width={1100} height={882} />
+            <span className="kicker kicker--gold">A free book from Robert Castellino</span>
+          </div>
           <h1 className="display">{FREE_BOOK.title}</h1>
           <p className="freebook__lede">
             The hour on a rock at Maroon Lake. The race to Glacier Point. The bullfrog at Marshall Wetlands.
@@ -39,6 +43,16 @@ export default function FreeBookPage() {
           <FreeBookForm source="free-book" />
         </div>
       </div>
+      <figure className="freebook__bob">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={FREE_BOOK.portrait} alt="Robert Castellino with his camera beside a mountain creek" width={1100} height={882} loading="lazy" />
+        <figcaption>
+          <blockquote>
+            &ldquo;It inspires me to rise early and stay late. Every day is an adventure, as a photographer, no matter the subject.&rdquo;
+          </blockquote>
+          <span className="kicker">Robert Castellino, from the book</span>
+        </figcaption>
+      </figure>
       <div className="freebook__pages">
         {PAGES.map((p) => (
           // eslint-disable-next-line @next/next/no-img-element

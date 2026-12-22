@@ -1,11 +1,12 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState, type RefObject } from "react";
 import { FREE_BOOK } from "@/lib/free-book";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/** Email form for the free book. Once signed up, it is replaced by the download. */
+/** Email form for the free book. Signing up leads to the thank-you page, which has the book. */
 export function FreeBookForm({
   source,
   inputRef,
@@ -15,8 +16,9 @@ export function FreeBookForm({
   inputRef?: RefObject<HTMLInputElement | null>;
   onDone?: () => void;
 }) {
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "done">("idle");
+  const [status, setStatus] = useState<"idle" | "sending">("idle");
   const [err, setErr] = useState("");
 
   async function submit(e: React.FormEvent) {
@@ -38,24 +40,12 @@ export function FreeBookForm({
         const data = (await res.json().catch(() => ({}))) as { error?: string };
         throw new Error(data.error || "Something went wrong. Please try again.");
       }
-      setStatus("done");
       onDone?.();
+      router.push(FREE_BOOK.thankYou);
     } catch (e) {
       setStatus("idle");
       setErr(e instanceof Error ? e.message : "Something went wrong. Please try again.");
     }
-  }
-
-  if (status === "done") {
-    return (
-      <div className="freebook__ready" role="status">
-        <p>Thank you. Your book is ready.</p>
-        <a className="btn btn--gold" href={FREE_BOOK.pdf} target="_blank" rel="noopener">
-          Open the book
-        </a>
-        <p className="freebook__note">PDF, 7 MB. If you&apos;re new to the list, we&apos;ll email you the link too.</p>
-      </div>
-    );
   }
 
   return (
