@@ -642,7 +642,7 @@ export const COLLECTIONS: Collection[] = [
           "The meadow in green, the rock in red, and the sky doing the editing.",
       },
       {
-        img: "/assets/collections/limited-edition-posters/lep-19road-less-traveled24x36.jpg",
+        img: "/assets/collections/limited-edition-posters/lep-19road-less-traveled-24x36.jpg",
         title: "Road Less Traveled",
         loc: "Colorado",
         blurb:
