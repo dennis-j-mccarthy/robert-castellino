@@ -9,7 +9,7 @@ export const FREE_BOOK = {
   /** Photo of Robert used on the free-book pages. */
   portrait: "/free-book/robert.jpg",
   /** The PDF's pages as images, for reading in the browser. */
-  pages: Array.from({ length: 33 }, (_, i) => `/free-book/pages/p-${String(i + 1).padStart(2, "0")}.jpg`),
+  pages: Array.from({ length: 37 }, (_, i) => `/free-book/pages/p-${String(i + 1).padStart(2, "0")}.jpg`),
 };
 
 /** Signup sources whose form promises the book, so new subscribers from them are emailed the link. */

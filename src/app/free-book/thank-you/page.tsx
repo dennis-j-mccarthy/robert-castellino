@@ -23,7 +23,7 @@ export default function FreeBookThankYouPage() {
           <a className="btn btn--gold btn--lg" href={FREE_BOOK.pdf} target="_blank" rel="noopener">
             Open the PDF
           </a>
-          <p className="freebook__note">7 MB. If you&apos;re new to the list, we&apos;ll email you the link too.</p>
+          <p className="freebook__note">9 MB. If you&apos;re new to the list, we&apos;ll email you the link too.</p>
         </div>
       </div>
 

@@ -23,7 +23,7 @@ export async function sendFreeBookEmail(to: string): Promise<boolean> {
 <div style="max-width:480px;margin:0 auto;text-align:center;">
 <p style="font-size:18px;line-height:1.5;margin:0 0 20px;">Thank you for signing up. Here is your book.</p>
 <a href="${pdf}"><img src="${SITE}${FREE_BOOK.cover}" width="260" alt="${FREE_BOOK.title}, by Robert Castellino" style="width:260px;height:auto;border:0;"></a>
-<p style="margin:24px 0;"><a href="${pdf}" style="display:inline-block;background:#26262b;color:#f7f2e7;padding:14px 24px;border-radius:4px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;">Open the book (PDF, 7 MB)</a></p>
+<p style="margin:24px 0;"><a href="${pdf}" style="display:inline-block;background:#26262b;color:#f7f2e7;padding:14px 24px;border-radius:4px;text-decoration:none;font-family:Arial,sans-serif;font-size:15px;">Open the book (PDF, 9 MB)</a></p>
 <p style="font-size:17px;line-height:1.5;margin:0 0 20px;">It opens on a phone, tablet or computer. I hope you enjoy the walk.</p>
 <p style="font-size:17px;line-height:1.5;margin:0 0 28px;">Robert Castellino<br><a href="${SITE}" style="color:#8d6d2c;">robertcastellino.com</a></p>
 <p style="font-family:Arial,sans-serif;font-size:12px;line-height:1.5;color:#6b6557;margin:0;">You're receiving this because you asked for the book at robertcastellino.com. You'll also get my occasional studio letter. To come off the list, just reply and say so.</p>
