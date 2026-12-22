@@ -38,6 +38,7 @@ export function normalizeSettings(raw: unknown): PlanSettings {
     autonomy: (["draft", "publish-posts", "publish-all"] as const).includes(r.autonomy as never) ? (r.autonomy as Autonomy) : "draft",
     arrival: { day: dayOr(r.arrival?.day, d.arrival.day), time: timeOr(r.arrival?.time, d.arrival.time) },
     notifyEmail: typeof r.notifyEmail === "string" ? r.notifyEmail.trim().slice(0, 160) : "",
+    wins: r.wins === "off" ? "off" : "daily",
   };
 }
 const timeOr = (v: unknown, d: string) => (typeof v === "string" && /^\d{2}:\d{2}$/.test(v) ? v : d);

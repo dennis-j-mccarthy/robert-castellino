@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       const { Resend } = await import("resend");
       const resend = new Resend(resendKey);
       const subject = `New note from ${firstName} ${lastName}`;
-      await resend.emails.send({
+      const { error } = await resend.emails.send({
         from,
         to,
         replyTo: email,
@@ -78,6 +78,7 @@ export async function POST(req: Request) {
           `${message}\n\n` +
           `---\nSent from the robertcastellino.com contact form.`,
       });
+      if (error) throw new Error(error.message);
     } catch (err) {
       console.error("[contact] Resend send failed:", err);
       // If DB is configured, the message was at least captured there.

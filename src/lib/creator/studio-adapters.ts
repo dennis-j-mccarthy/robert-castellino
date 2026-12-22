@@ -92,12 +92,28 @@ export interface AuthAdapter {
 }
 
 export interface NotifyAdapter {
-  /** Send one email (the Monday plan). Return false when no mail provider is configured. */
+  /** Send one email. Return false when no mail provider is configured; throw the provider's reason when it refuses. */
   sendEmail(input: { to: string; subject: string; text: string; html: string }): Promise<boolean>;
 }
 
+export type WinKind = "sale" | "lead" | "post" | "page" | "testimonial";
+
+/** One thing that worked, for the daily good-news email (lib/creator/wins.ts). */
+export interface Win {
+  kind: WinKind;
+  /** ISO instant */
+  at: string;
+  title: string;
+  detail?: string;
+  url?: string;
+}
+
+/** The site's own good news by source name: signups, enquiries, orders. Throw when a source can't be read. */
+export type WinsAdapter = Record<string, (since: Date) => Promise<Win[]>>;
+
 export interface StudioAdapters {
   notify?: NotifyAdapter;
+  wins?: WinsAdapter;
   /** Optional first-visit seeding (tables empty → defaults) */
   seed?: () => Promise<unknown>;
   content: ContentAdapter;

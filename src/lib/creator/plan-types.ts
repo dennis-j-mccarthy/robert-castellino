@@ -20,7 +20,8 @@ export interface PlanSettings {
   blog: { cadence: "off" | "monthly" | "twice-monthly" };
   autonomy: Autonomy;
   arrival: { day: Weekday; time: string }; // when the plan is built + emailed
-  notifyEmail: string; // where the Monday plan goes
+  notifyEmail: string; // where the Monday plan and the good news go
+  wins: "daily" | "off"; // the good-news email (lib/creator/wins.ts)
 }
 
 export const DEFAULT_PLAN: PlanSettings = {
@@ -32,6 +33,7 @@ export const DEFAULT_PLAN: PlanSettings = {
   autonomy: "draft",
   arrival: { day: 0, time: "12:00" },
   notifyEmail: "",
+  wins: "daily",
 };
 
 export type PlanItemKind = "post" | "newsletter" | "email" | "blog" | "leads" | "plan";

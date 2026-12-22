@@ -10,6 +10,7 @@ import { TZ } from "@/lib/creator/plan-types";
   Autosaves on every change (PUT /api/creator/plan) and shows a quiet state line.
 */
 
+type WinsResult = { emailed: boolean; wins: number; to: string | null; reason?: string; error?: string };
 type RunResult = { weekStart: string; items: number; emailed: boolean; to: string | null; reason?: string };
 
 const POST_OPTIONS: Array<[PlanSettings["posts"]["perWeek"], string]> = [[0, "off"], [1, "1 a week"], [2, "2"], [3, "3 a week"], [5, "weekdays"], [7, "daily"]];
@@ -27,6 +28,8 @@ export default function PlanClient({ initial, nextPlan }: { initial: PlanSetting
   const [state, setState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [run, setRun] = useState<RunResult | null>(null);
   const [running, setRunning] = useState(false);
+  const [news, setNews] = useState<WinsResult | null>(null);
+  const [checking, setChecking] = useState(false);
 
   async function save(next: PlanSettings) {
     setS(next);
@@ -48,6 +51,18 @@ export default function PlanClient({ initial, nextPlan }: { initial: PlanSetting
       setRun(await r.json());
     } finally {
       setRunning(false);
+    }
+  }
+
+  async function sendNews() {
+    setChecking(true);
+    try {
+      const r = await fetch("/api/creator/wins/run", { method: "POST" });
+      setNews(await r.json());
+    } catch {
+      setNews({ emailed: false, wins: 0, to: null, error: "Could not check for news. Try again." });
+    } finally {
+      setChecking(false);
     }
   }
 
@@ -101,6 +116,12 @@ export default function PlanClient({ initial, nextPlan }: { initial: PlanSetting
           </div>
           <input className="pl-input" type="email" placeholder="Send it to… (email)" value={s.notifyEmail} onChange={(e) => setS({ ...s, notifyEmail: e.target.value })} onBlur={() => save(s)} />
           <p className="pl-hint">Right now the plan is built and sent Mondays at noon Mountain time. The day and time here are what next version will honour.</p>
+        </Dial>
+        <Dial label="Good news" sub="posts live, leads, sales, new pages">
+          <Seg options={[["daily", "daily"], ["off", "off"]] as Array<[PlanSettings["wins"], string]>} value={s.wins} onChange={(v) => save({ ...s, wins: v })} />
+          <p className="pl-hint">One email each morning to the address above, only when something worked.</p>
+          {s.wins === "daily" && <button type="button" className="btn ui-btn-sm" disabled={checking} onClick={sendNews}>{checking ? "Checking…" : "Send what’s new now"}</button>}
+          {news && <p className="pl-hint" aria-live="polite">{news.error ?? (news.emailed ? `Emailed to ${news.to}.` : news.reason === "nothing new" ? "Nothing new since the last one." : `Not emailed (${news.reason}).`)}</p>}
         </Dial>
         <div className="pl-state" aria-live="polite">{state === "saving" ? "Saving…" : state === "saved" ? "Saved" : state === "error" ? "Could not save. Try again." : ""}</div>
       </section>

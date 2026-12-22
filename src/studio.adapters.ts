@@ -2,7 +2,7 @@ import adImages from "@/data/ad-images.json";
 import { MUSINGS as STATIC_MUSINGS } from "@/data/musings";
 import { getSession } from "@/lib/auth";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
-import type { StudioAdapters, ContentPost, SitePicture } from "@/lib/creator/studio-adapters";
+import type { StudioAdapters, ContentPost, SitePicture, Win } from "@/lib/creator/studio-adapters";
 import { studio } from "@/studio.config";
 
 /*
@@ -113,13 +113,40 @@ export const adapters: StudioAdapters = {
     },
   },
   auth: { getSession, logoutPath: "/api/admin/logout" },
+  wins: {
+    async Signups(since) {
+      const rows = await prisma.subscriber.findMany({ where: { active: true, createdAt: { gt: since } }, orderBy: { createdAt: "asc" } });
+      return rows.map((r) => ({ kind: "lead", at: r.createdAt.toISOString(), title: r.email, detail: `joined the email list${r.source ? ` from ${r.source}` : ""}`, url: `${studio.site.url}/creator/audience` }));
+    },
+    async Contacts(since) {
+      const rows = await prisma.contactSubmission.findMany({ where: { createdAt: { gt: since } }, orderBy: { createdAt: "asc" } });
+      return rows.map((r) => ({ kind: "lead", at: r.createdAt.toISOString(), title: `${r.firstName} ${r.lastName}`, detail: `wrote through the contact form, ${r.email}`, url: `${studio.site.url}/admin` }));
+    },
+    async Sales(since) {
+      const { getStripe, isStripeConfigured } = await import("@/lib/stripe");
+      if (!isStripeConfigured()) return [];
+      const out: Win[] = [];
+      // Events carry the time of payment; a session only carries when checkout opened.
+      for await (const ev of getStripe().events.list({ type: "checkout.session.completed", created: { gt: Math.floor(since.getTime() / 1000) }, limit: 100 })) {
+        if (ev.type !== "checkout.session.completed") continue;
+        const s = ev.data.object;
+        const kind = s.metadata?.kind;
+        if (s.payment_status !== "paid" || (kind !== "book" && kind !== "print")) continue;
+        const item = kind === "print" ? `Print: ${s.metadata?.title}, ${s.metadata?.sizeLabel}` : s.metadata?.signed === "true" ? "Signed book" : "Book";
+        out.push({ kind: "sale", at: new Date(ev.created * 1000).toISOString(), title: `${item}, $${((s.amount_total ?? 0) / 100).toFixed(2)}`, detail: s.customer_details?.name ?? undefined });
+      }
+      return out;
+    },
+  },
   notify: {
     async sendEmail({ to, subject, text, html }) {
       const from = process.env.CONTACT_FROM_EMAIL;
       const key = process.env.RESEND_API_KEY;
       if (!from || !key) return false;
       const { Resend } = await import("resend");
-      await new Resend(key).emails.send({ from, to, subject, text, html });
+      // Resend reports a refusal (unverified domain, bad key) in `error`; it does not throw.
+      const { error } = await new Resend(key).emails.send({ from, to, subject, text, html });
+      if (error) throw new Error(`Resend: ${error.message}`);
       return true;
     },
   },
