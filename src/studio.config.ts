@@ -73,6 +73,7 @@ export const studio: StudioConfig = {
     loginPath: "/admin/login",
     soon: ["leads"],
     more: [
+      { label: "Print pages for ads", href: "/creator/ads/prints" },
       { label: "Comments & DMs (Meta)", href: "https://business.facebook.com/latest/inbox/all?asset_id=134235743309639", ext: true },
       { label: "Budgets & bidding (Meta)", href: "https://adsmanager.facebook.com/adsmanager/manage/campaigns?act=1788471615529613&selected_campaign_ids=120251354161250171", ext: true },
       { label: "Build audiences (Meta)", href: "https://adsmanager.facebook.com/adsmanager/audiences?act=1788471615529613", ext: true },

@@ -22,6 +22,7 @@ const Body = z.discriminatedUnion("kind", [
     qty: z.number().int().min(1).max(20),
     img: z.string().trim().max(400).optional(),
     no: z.string().trim().max(20).optional(),
+    adPage: z.string().trim().max(80).optional(),
   }),
   z.object({
     kind: z.literal("book"),
@@ -132,7 +133,7 @@ export async function POST(req: Request) {
       metadata: {
         kind: data.kind,
         ...(data.kind === "print"
-          ? { sizeLabel: data.sizeLabel, title: data.title }
+          ? { sizeLabel: data.sizeLabel, title: data.title, ...(data.adPage ? { adPage: data.adPage } : {}) }
           : { signed: String(data.signed), code: isBookPromo(data.code) ? BOOK.promo.code : "" }),
       },
       success_url: `${origin}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,

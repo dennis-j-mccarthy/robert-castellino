@@ -2,11 +2,13 @@ import type { MetadataRoute } from "next";
 import { getAllMusings } from "@/lib/data-source";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
 import { cachedPublic } from "@/lib/public-cache";
+import { isPrintPage } from "@/lib/print-page";
 
 // Published landing pages (cached: crawlers fetch the sitemap often).
 const readLanding = cachedPublic("sitemap-landing", async () => {
-  const rows = await prisma.landingPage.findMany({ where: { published: true }, select: { slug: true, updatedAt: true } });
-  return rows.map((r) => ({ slug: r.slug, updatedAt: r.updatedAt.toISOString() }));
+  const rows = await prisma.landingPage.findMany({ where: { published: true }, select: { slug: true, updatedAt: true, sections: true } });
+  // Print pages for ads are noindex, so they stay out.
+  return rows.filter((r) => !isPrintPage(r.sections)).map((r) => ({ slug: r.slug, updatedAt: r.updatedAt.toISOString() }));
 });
 
 const base = "https://robertcastellino.com";

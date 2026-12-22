@@ -4717,6 +4717,36 @@ body:has(.route--book) .nav__cta { display: none; }
   .lp-band { flex-direction: column; align-items: flex-start; }
 }
 
+/* ───────── Print pages for ads (/prints/<slug>) ───────── */
+.pa { max-width: 1400px; margin: 0 auto; padding: calc(var(--promo-h, 0px) + 120px) var(--col-pad) 80px; }
+.pa button { font: inherit; color: inherit; }
+.pa-hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.pa-hero__media { padding: 0; border: 0; background: none; cursor: pointer; }
+.pa-hero__media img { width: 100%; height: auto; max-height: 74vh; object-fit: contain; }
+.pa-hero__h1 { font-family: var(--serif); font-weight: 300; font-size: clamp(34px, 3.6vw, 54px); line-height: 1.08; margin: 14px 0 16px; text-wrap: balance; }
+.pa-hero__intro { font-size: 16px; line-height: 1.6; color: var(--bone-85); margin: 0 0 24px; max-width: 46ch; }
+.pa-hero__print { border-top: 1px solid var(--rule); padding-top: 18px; margin-bottom: 18px; }
+.pa-hero__print h2 { font-family: var(--serif); font-weight: 400; font-style: italic; font-size: 26px; line-height: 1.2; margin: 0 0 4px; }
+.pa-hero__print span, .pa-print__l { font-size: 13px; color: var(--bone-70); }
+.pa .btn--gold { font-size: 12px; color: #1a1206; }
+.pa-hero__price { font-size: 14px; color: var(--bone-85); margin: 14px 0 0; }
+.pa-more { font-family: var(--serif); font-weight: 300; font-size: 32px; margin: 72px 0 20px; }
+.pa-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
+.pa-print { display: flex; flex-direction: column; gap: 3px; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+.pa-print img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; margin-bottom: 9px; }
+.pa-print__t { font-family: var(--serif); font-style: italic; font-size: 21px; line-height: 1.2; }
+.pa-print:hover .pa-print__t { color: var(--gold); }
+.pa-print__p { font-size: 13px; color: var(--gold); }
+.pa-all { margin: 56px 0 0; text-align: center; }
+.pa-all a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 1100px) { .pa-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) {
+  .pa { padding-top: calc(var(--promo-h, 0px) + 92px); }
+  .pa-hero { grid-template-columns: 1fr; gap: 22px; }
+  .pa-hero__media img { max-height: 56vh; }
+}
+@media (max-width: 560px) { .pa-grid { grid-template-columns: 1fr; } }
+
 /* /book/preview: price in the first screen. Eyebrow carries the price, offer card
    sits directly under the title, the deck follows the card. */
 .book--pricefirst { padding-top: calc(var(--promo-h, 0px) + 140px); }

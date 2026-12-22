@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { CONCEPT_COUNT, CONCEPT_SETS } from "@/lib/creator/concepts";
 import { BOOK_CAMPAIGN_ID } from "@/lib/creator/in-market";
 import { loadLibrary } from "@/lib/creator/library";
@@ -46,6 +47,10 @@ export default async function PaidSocialPage() {
         The book campaign, run from here. Same names and statuses as Meta Ads Manager, with a direct link at every
         level. Ads are created switched off and only from plates that are in the book. {CONCEPT_COUNT} concepts on the
         bench · campaign <code>{BOOK_CAMPAIGN_ID}</code>.
+      </p>
+      <p>
+        <Link href="/creator/ads/prints"><b>Print pages for ads →</b></Link> Choose which prints an ad&rsquo;s landing
+        page shows, and swap them any time.
       </p>
       {xmas && (
         <section className="ui-list" id="christmas" style={{ margin: "18px 0 28px" }}>
