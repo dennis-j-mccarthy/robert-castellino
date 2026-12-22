@@ -4306,6 +4306,26 @@ body:has(.route--book) .nav__cta { display: none; }
   .submodal, .submodal__card { animation: none; }
 }
 
+/* ============================================================
+   FREE BOOK (/free-book and the popup)
+============================================================ */
+.freebook { max-width: 1120px; margin: 0 auto; padding: calc(var(--promo-h, 0px) + 150px) var(--col-pad) clamp(80px, 9vw, 140px); }
+.freebook__top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.freebook__cover, .freebook__pages img { width: 100%; height: auto; display: block; box-shadow: 0 40px 80px -24px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06); }
+.freebook .display { margin: 14px 0 20px; }
+.freebook__lede { font-family: var(--serif); font-size: clamp(19px, 1.8vw, 23px); line-height: 1.5; margin: 0 0 26px; }
+.freebook__note { color: var(--bone-70); font-size: 13px; line-height: 1.5; margin: 12px 0 0; }
+.freebook__ready p:first-child { font-family: var(--serif); font-size: 22px; margin: 0 0 16px; }
+.freebook__pages { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 3vw, 36px); margin-top: clamp(56px, 8vw, 110px); }
+.submodal__book { display: grid; grid-template-columns: 112px 1fr; gap: 20px; align-items: center; margin-bottom: 20px; }
+.submodal__book img { width: 100%; height: auto; display: block; }
+.submodal__book .display { font-size: 28px; margin: 6px 0 0; }
+@media (max-width: 760px) {
+  .freebook { padding-top: calc(var(--promo-h, 0px) + 112px); }
+  .freebook__top { grid-template-columns: 1fr; }
+  .freebook__cover { max-width: 170px; margin: 0 auto; }
+}
+
 /* ───────── ADMIN · ADS MAKER (/admin/ads) ───────── */
 .ads { margin-top: 10px; }
 .ads-notice {

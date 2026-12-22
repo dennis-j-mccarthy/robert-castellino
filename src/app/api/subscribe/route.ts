@@ -1,8 +1,13 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { z } from "zod";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { FREE_BOOK_SOURCES } from "@/lib/free-book";
+import { sendFreeBookEmail } from "@/lib/free-book-email";
 
 export const runtime = "nodejs";
+
+/** New signups per hour from one address that still get the book emailed, so the form can't be used to mail strangers. */
+const EMAILS_PER_HOUR = 5;
 
 const Body = z.object({
   email: z.string().trim().email().max(160),
@@ -43,12 +48,21 @@ export async function POST(req: Request) {
     const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "";
     const ipHash = ip ? await hashIp(ip) : null;
     const userAgent = req.headers.get("user-agent") ?? null;
+    const isNew = !(await prisma.subscriber.findUnique({ where: { email }, select: { id: true } }));
+    const sendBook =
+      isNew &&
+      FREE_BOOK_SOURCES.includes(source) &&
+      (!ipHash ||
+        (await prisma.subscriber.count({
+          where: { ipHash, createdAt: { gte: new Date(Date.now() - 3_600_000) } },
+        })) < EMAILS_PER_HOUR);
     // Upsert so a repeat signup is idempotent and re-activates a lapsed one.
     await prisma.subscriber.upsert({
       where: { email },
       create: { email, source, ipHash, userAgent },
       update: { active: true },
     });
+    if (sendBook) after(() => sendFreeBookEmail(email));
     return NextResponse.json({ ok: true, stored: true });
   } catch (err) {
     console.error("[subscribe] DB write failed:", err);
