@@ -429,3 +429,17 @@ To change the studio everywhere: edit in creator-studio, then in each site
 `bash ../creator-studio/sync.sh && npx tsc --noEmit`, commit, let Vercel
 build. Castellino is the source of record while the shared repo settles:
 edit here, then re-import (see the repo README).
+
+### 2026-12-22 — The good-news email
+
+- `src/lib/creator/wins.ts`, run by the daily outreach cron (15:00 UTC): one
+  email to Plan's notifyEmail listing what worked since the last one. Facebook
+  posts live, Musings and landing pages published, 4-5 star testimonials, plus
+  this site's own sources in `studio.adapters.ts → wins` (signups, contact
+  form, paid Stripe orders). Nothing new, no email. Off switch and "Send
+  what's new now" are on `/creator/plan`.
+- What has been reported lives in the `CreatorPlan` row `wins` (no migration)
+  and only moves when the provider accepts the email.
+- `adapters.notify.sendEmail` now throws Resend's reason. Resend returns
+  refusals instead of throwing, so the Monday plan used to be marked emailed
+  even when it was refused.
