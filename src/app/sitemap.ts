@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllMusings } from "@/lib/data-source";
 import { isDatabaseConfigured, prisma } from "@/lib/prisma";
+import { BOULDER_BOOKS } from "@/data/books";
 import { cachedPublic } from "@/lib/public-cache";
 
 // Published landing pages (cached: crawlers fetch the sitemap often).
@@ -20,7 +21,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const routes: MetadataRoute.Sitemap = [
     "",
     "/gallery",
+    "/books",
     "/book",
+    ...BOULDER_BOOKS.map((b) => `/books/${b.slug}`),
     "/about",
     "/timeline",
     "/musings",
