@@ -3,7 +3,7 @@ import { FreeBookForm } from "@/components/free-book-form";
 import { FREE_BOOK } from "@/lib/free-book";
 
 const description =
-  "A free 37-page PDF book by Boulder photographer Robert Castellino: thirteen favorite photographs, from Maroon Bells to Maui, and the story behind each one.";
+  "A free 33-page PDF book by Boulder photographer Robert Castellino: thirteen favorite photographs, from Maroon Bells to Maui, and the story behind each one.";
 
 export const metadata: Metadata = {
   title: "Free Book: Thirteen Favorite Photographs",
