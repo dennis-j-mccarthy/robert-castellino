@@ -2,6 +2,8 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { FreeBookForm } from "@/components/free-book-form";
+import { FREE_BOOK } from "@/lib/free-book";
 
 // Reusable email-capture modal.
 //   - auto-arms on public pages: opens after a timer OR on desktop exit-intent,
@@ -16,8 +18,6 @@ const SESSION_KEY = "rc_sub_shown"; // once per tab session (auto-open only)
 const SUPPRESS_KEY = "rc_sub_v1"; // { state: "dismissed" | "subscribed", ts }
 const SUPPRESS_DAYS = { dismissed: 14, subscribed: 365 } as const;
 const OPEN_EVENT = "rc-open-subscribe";
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function isSuppressed(): boolean {
   try {
@@ -42,14 +42,13 @@ function remember(state: keyof typeof SUPPRESS_DAYS) {
 export function SubscribeModal() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "done" | "error">("idle");
-  const [msg, setMsg] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
   const isAdmin = pathname?.startsWith("/admin") ?? false;
   // The /book landing page is the ad destination — no list-capture popup there.
   const isBook = pathname?.startsWith("/book") ?? false;
+  // /free-book has the same form on the page, and its thank-you page comes after it.
+  const isFreeBook = pathname?.startsWith("/free-book") ?? false;
 
   const openModal = useCallback((auto: boolean) => {
     if (auto) {
@@ -76,7 +75,7 @@ export function SubscribeModal() {
 
   // Auto-arm: timer + desktop exit-intent, unless suppressed or on /admin.
   useEffect(() => {
-    if (isAdmin || isBook) return;
+    if (isAdmin || isBook || isFreeBook) return;
     let armed = true;
     try {
       if (sessionStorage.getItem(SESSION_KEY)) armed = false;
@@ -94,7 +93,7 @@ export function SubscribeModal() {
       window.clearTimeout(timer);
       document.removeEventListener("mouseout", onLeave);
     };
-  }, [isAdmin, isBook, openModal]);
+  }, [isAdmin, isBook, isFreeBook, openModal]);
 
   // Focus the field + wire Esc when open.
   useEffect(() => {
@@ -116,34 +115,6 @@ export function SubscribeModal() {
     setOpen(false);
   }
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    const value = email.trim();
-    if (!EMAIL_RE.test(value)) {
-      setStatus("error");
-      setMsg("Please enter a valid email address.");
-      return;
-    }
-    setStatus("sending");
-    setMsg("");
-    try {
-      const res = await fetch("/api/subscribe", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ email: value, source: "popup" }),
-      });
-      if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(data.error || "Something went wrong — please try again.");
-      }
-      remember("subscribed");
-      setStatus("done");
-    } catch (err) {
-      setStatus("error");
-      setMsg(err instanceof Error ? err.message : "Something went wrong — please try again.");
-    }
-  }
-
   if (isAdmin || !open) return null;
 
   return (
@@ -161,48 +132,26 @@ export function SubscribeModal() {
           </svg>
         </button>
 
-        {status === "done" ? (
-          <div className="submodal__done">
-            <span className="kicker kicker--gold">— You&apos;re on the list</span>
-            <h3 className="display" id="submodal-title">Thank you.</h3>
-            <p>Look for the next letter from the Boulder studio. You can close this now.</p>
-            <button type="button" className="btn btn--gold" onClick={() => setOpen(false)}>
-              Close
-            </button>
+        <div className="submodal__book">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={FREE_BOOK.cover} alt="" width={900} height={1200} />
+          <div>
+            <span className="kicker kicker--gold">Free book</span>
+            <h3 className="display" id="submodal-title">{FREE_BOOK.title}</h3>
           </div>
-        ) : (
-          <>
-            <span className="kicker kicker--gold">— From the Boulder studio</span>
-            <h3 className="display" id="submodal-title">Give the gift of Colorado.</h3>
-            <p className="submodal__lede">
-              A quiet quarterly letter — new field notes, the occasional plate, and
-              first word on prints and the book. No noise.
-            </p>
-            <form className="submodal__form" onSubmit={submit} noValidate>
-              <input
-                ref={inputRef}
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                className="submodal__input"
-                placeholder="you@email.com"
-                aria-label="Email address"
-                value={email}
-                onChange={(e) => {
-                  setEmail(e.target.value);
-                  if (status === "error") setStatus("idle");
-                }}
-              />
-              <button type="submit" className="btn btn--gold" disabled={status === "sending"}>
-                {status === "sending" ? "Joining…" : "Get the letter"}
-              </button>
-            </form>
-            {status === "error" && <p className="submodal__err" role="alert">{msg}</p>}
-            <button type="button" className="submodal__skip" onClick={dismiss}>
-              No thanks
-            </button>
-          </>
-        )}
+        </div>
+        <p className="submodal__lede">Robert&apos;s own stories of the mornings, the weather and the luck behind them.</p>
+        <FreeBookForm
+          source="popup"
+          inputRef={inputRef}
+          onDone={() => {
+            remember("subscribed");
+            setOpen(false);
+          }}
+        />
+        <button type="button" className="submodal__skip" onClick={dismiss}>
+          No thanks
+        </button>
       </div>
     </div>
   );
