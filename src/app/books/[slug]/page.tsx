@@ -42,6 +42,7 @@ export default async function BoulderBookPage({ params }: Props) {
     name: `${book.title} — ${book.subtitle}`,
     author: { "@type": "Person", name: "Robert Castellino" },
     inLanguage: "en",
+    isbn: book.specs.find(([k]) => k === "ISBN")?.[1],
     image: `https://robertcastellino.com${book.cover}`,
     url: `https://robertcastellino.com/books/${book.slug}`,
   };
@@ -57,21 +58,22 @@ export default async function BoulderBookPage({ params }: Props) {
           <div className="book__halo" />
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={book.cover} alt={book.coverAlt} className="book__cover" />
-          {book.spreads.length > 0 && (
-            <BookFlip
-              spreads={book.spreads}
-              pageRatio={book.pageRatio}
-              note={book.previewNote}
-              orderLabel="Ask for a copy"
-              focusSelector=".offer-card input"
-            />
-          )}
+          <BookFlip
+            spreads={book.spreads}
+            pageRatio={book.pageRatio}
+            note={book.previewNote}
+            orderLabel="Ask for a copy"
+            focusSelector=".offer-card input"
+          />
         </div>
         <div className="book__copy">
           <span className="page-head__index">A book by Robert Castellino</span>
           <h1 className="book__title"><em>{lead}</em><br />{rest}.</h1>
           <p className="book__deck">{book.subtitle}. {book.deck}</p>
           <BookInterest title={book.title} source={book.source} />
+          <dl className="book__specs">
+            {book.specs.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+          </dl>
         </div>
       </div>
 
@@ -79,9 +81,7 @@ export default async function BoulderBookPage({ params }: Props) {
         <span className="kicker kicker--gold">— In the book</span>
         <h2 className="bob__title">{book.insideTitle}</h2>
         <p className="bob__lede">{book.insideLede}</p>
-        {book.inside.length > 0 && (
-          <ul className="bookfacts__list">{book.inside.map((s) => <li key={s}>{s}</li>)}</ul>
-        )}
+        <ul className="bookfacts__list">{book.inside.map((s) => <li key={s}>{s}</li>)}</ul>
       </section>
 
       <section className="morebooks">

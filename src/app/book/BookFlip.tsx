@@ -5,11 +5,9 @@ import { createPortal } from "react-dom";
 
 export type FlipPage = {
   src: string;
-  /** Shown under the pages, e.g. "7". Leave out for photographs that aren't whole pages. */
+  /** Printed page number. Leave out for unnumbered pages, and give those an alt. */
   no?: number;
   alt?: string;
-  /** With a caption the image is laid out as a plate on the page instead of filling it. */
-  caption?: string;
 };
 export type FlipSpread = [FlipPage, FlipPage];
 
@@ -28,16 +26,8 @@ function coloradoPage(n: number): FlipPage {
 }
 
 function Face({ page, decorative }: { page: FlipPage; decorative?: boolean }) {
-  const alt = decorative ? "" : page.alt ?? page.caption ?? `Page ${page.no}`;
-  /* eslint-disable @next/next/no-img-element */
-  if (!page.caption) return <img src={page.src} alt={alt} />;
-  return (
-    <figure className="flip__plate">
-      <img src={page.src} alt={alt} />
-      <figcaption>{page.caption}</figcaption>
-    </figure>
-  );
-  /* eslint-enable @next/next/no-img-element */
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={page.src} alt={decorative ? "" : page.alt ?? `Page ${page.no}`} />;
 }
 
 const TURN_MS = 700;

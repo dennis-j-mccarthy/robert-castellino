@@ -33,7 +33,7 @@ const CONTENTS = [
     coverAlt: b.coverAlt,
     deck: b.deck,
     status: "Out of print · ask for a copy",
-    cta: b.spreads.length ? "Look inside" : "See the book",
+    cta: "Look inside",
   })),
 ];
 const NUMERALS = ["i.", "ii.", "iii."];

@@ -3,8 +3,8 @@ import type { FlipSpread } from "@/app/book/BookFlip";
 // The two out-of-print Boulder books. Colorado: Life & Light on the Land has its
 // own page (/book) and pricing (src/data/pricing.ts).
 //
-// Only state what the books or Robert have confirmed: no page counts, dates,
-// prices or ISBNs until they are checked against the books themselves.
+// Facts come from the books' own copyright and contents pages. Preview pages are
+// rendered from Robert's PDFs, which stay out of this repo.
 
 export type BoulderBook = {
   slug: string;
@@ -18,19 +18,29 @@ export type BoulderBook = {
   insideTitle: string;
   insideLede: string;
   inside: string[];
+  specs: [label: string, value: string][];
   /** Saved on the subscriber, so interest in each book can be counted. */
   source: string;
-  /** Empty until preview pages exist; the "Look inside" button hides itself. */
   spreads: FlipSpread[];
   pageRatio: number;
   previewNote: string;
 };
 
-const yt = (name: string) => `/books/boulder-yesterday-and-today/${name}.jpg`;
+const page = (slug: string, no: number) => ({
+  src: `/books/${slug}/p${String(no).padStart(3, "0")}.jpg`,
+  no,
+});
+
+const HEART_AND_SOUL = "boulder-heart-and-soul";
+const YESTERDAY_AND_TODAY = "boulder-yesterday-and-today";
+
+/** Left-hand page of each previewed spread; the right-hand page follows it. */
+const spreadsFrom = (slug: string, lefts: number[]): FlipSpread[] =>
+  lefts.map((n) => [page(slug, n), page(slug, n + 1)]);
 
 export const BOULDER_BOOKS: BoulderBook[] = [
   {
-    slug: "boulder-heart-and-soul",
+    slug: HEART_AND_SOUL,
     title: "Boulder: Heart & Soul",
     subtitle: "People & Place",
     cover: "/books/boulder-heart-and-soul/cover.jpg",
@@ -39,16 +49,28 @@ export const BOULDER_BOOKS: BoulderBook[] = [
     description:
       "Boulder: Heart & Soul — People & Place. The story of Boulder, Colorado, written and photographed by Robert Castellino.",
     deck: "The town and the people who make it, written and photographed by Robert Castellino.",
-    insideTitle: "People and place.",
-    insideLede: "A portrait of Boulder in words and pictures, from the Flatirons to the people who live beneath them.",
-    inside: [],
+    insideTitle: "A story interwoven with a photo-essay.",
+    insideLede: "How a miners' supply town below the Rockies became the city it is, told in Robert's words and in photographs of its people, seasons and landscape.",
+    inside: [
+      "Imagine This Place: Boulder's Brief History",
+      "The Seasons",
+      "Heart & Soul: People & Place",
+      "Ecology & Commerce",
+      "Our Greater Surroundings",
+    ],
+    specs: [
+      ["Foreword", "Josie Heath & Will Toor"],
+      ["Format", "Hardcover"],
+      ["Printing", "Third printing, 2004"],
+      ["ISBN", "1-879914-95-6"],
+    ],
     source: "book-heart-and-soul",
-    spreads: [],
-    pageRatio: 1,
-    previewNote: "",
+    spreads: spreadsFrom(HEART_AND_SOUL, [6, 16, 18, 50, 52, 56, 58, 66, 76, 78, 84, 88, 96, 98, 100]),
+    pageRatio: 1.024,
+    previewNote: "A 30-page preview of the book.",
   },
   {
-    slug: "boulder-yesterday-and-today",
+    slug: YESTERDAY_AND_TODAY,
     title: "Boulder: Yesterday & Today",
     subtitle: "A Photographic Retrospective",
     cover: "/books/boulder-yesterday-and-today/cover.jpg",
@@ -61,33 +83,28 @@ export const BOULDER_BOOKS: BoulderBook[] = [
     insideLede: "The book follows Boulder from its founding in 1859 through the places that still define it.",
     inside: [
       "Boulder City Town Company",
+      "Mountain Mining Towns & Switzerland Trail",
       "Downtown & Pearl Street",
       "University of Colorado",
-      "Mountain mining towns & the Switzerland Trail",
       "Chautauqua Park",
-      "Mountain Parks & Open Space",
+      "Mountain Parks and Open Space",
+    ],
+    specs: [
+      ["Foreword", "Clay Evans, Boulder Daily Camera"],
+      ["Profiles", "Rocky Mountain Joe, Mary Rippon, Vern Walker and others"],
+      ["Printing", "First printing, 2005"],
+      ["ISBN", "0-9748258-4-0"],
     ],
     source: "book-yesterday-and-today",
     spreads: [
       [
-        { src: yt("sunset-hill-1905"), caption: "Boulder from Sunset Hill, summer 1905. Carnegie Branch Library for Local History, Boulder Historical Society Collection" },
-        { src: yt("sunset-hill-2005"), caption: "The same view, 2005. Robert Castellino" },
+        { src: "/books/boulder-yesterday-and-today/iv.jpg", alt: "Boulder from Sunset Hill, September 2005" },
+        { src: "/books/boulder-yesterday-and-today/v.jpg", alt: "Boulder from Sunset Hill, summer 1905" },
       ],
-      [
-        { src: yt("pearl-street-1890"), caption: "Pearl Street, circa 1890. Joseph B. Sturtevant, “Rocky Mountain Joe.” Carnegie Branch Library for Local History" },
-        { src: yt("pearl-star-flagstaff-2003"), caption: "Pearl Street, December 2003. Robert Castellino" },
-      ],
-      [
-        { src: yt("flagstaff-star-1980s"), caption: "The star on Flagstaff, circa 1980s. Vern Walker, Marsha Walker Collection" },
-        { src: yt("pearl-holiday-lights-2004"), caption: "Snow and holiday lights, Pearl Street, 2004. Robert Castellino" },
-      ],
-      [
-        { src: yt("beautiful-boulder-postcard"), caption: "“Beautiful Boulder, Colo.” Vintage hand-colored view, Pine & Coulson" },
-        { src: yt("pearl-street-fountain"), caption: "Pearl Street fountain at dusk. Robert Castellino" },
-      ],
+      ...spreadsFrom(YESTERDAY_AND_TODAY, [6, 10, 12, 24, 34, 40, 48, 64, 72, 88, 96, 108, 114, 116]),
     ],
-    pageRatio: 1.2,
-    previewNote: "Eight photographs from the book.",
+    pageRatio: 1.273,
+    previewNote: "A 30-page preview of the book.",
   },
 ];
 
