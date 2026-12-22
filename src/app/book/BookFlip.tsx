@@ -9,7 +9,8 @@ export type FlipPage = {
   no?: number;
   alt?: string;
 };
-export type FlipSpread = [FlipPage, FlipPage];
+/** The left side is null when the book is closed and only its cover shows. */
+export type FlipSpread = [FlipPage | null, FlipPage];
 
 // A look inside the real book: 15 two-page spreads rendered from the print PDF
 // (resources/colorado-life-and-light-book.pdf, kept local) into
@@ -85,7 +86,7 @@ export function BookFlip({
   useEffect(() => {
     if (!open) return;
     for (const s of [spreads[i + 1], spreads[i - 1]]) {
-      if (s) s.forEach((p) => { new Image().src = p.src; });
+      if (s) s.forEach((p) => { if (p) new Image().src = p.src; });
     }
   }, [open, i, spreads]);
 
@@ -95,6 +96,9 @@ export function BookFlip({
   // What sits underneath the turning leaf.
   const leftUnder = turning === "prev" && prev ? prev[0] : l;
   const rightUnder = turning === "next" && next ? next[1] : r;
+
+  // A cover on its own sits in the middle, and slides over as the book opens.
+  const closed = turning ? turning === "prev" && !prev?.[0] : !l;
 
   function close() {
     setOpen(false);
@@ -119,19 +123,21 @@ export function BookFlip({
       {open && createPortal(
         <div className="flip" role="dialog" aria-modal="true" aria-label="Look inside the book" onClick={close}>
           <div className="flip__stage" style={{ "--page-ratio": pageRatio } as CSSProperties} onClick={(e) => e.stopPropagation()}>
-            <div className="flip__spread">
-              <div className="flip__page flip__page--left"><Face page={leftUnder} /></div>
+            <div className={`flip__spread${closed ? " flip__spread--closed" : ""}`}>
+              {leftUnder ? (
+                <div className="flip__page flip__page--left"><Face page={leftUnder} /></div>
+              ) : <div />}
               <div className="flip__page flip__page--right"><Face page={rightUnder} /></div>
 
               {turning === "next" && next && (
                 <div className="flip__leaf flip__leaf--next" style={{ animationDuration: `${TURN_MS}ms` }}>
                   <div className="flip__face flip__face--front"><Face page={r} decorative /></div>
-                  <div className="flip__face flip__face--back"><Face page={next[0]} decorative /></div>
+                  <div className="flip__face flip__face--back">{next[0] && <Face page={next[0]} decorative />}</div>
                 </div>
               )}
               {turning === "prev" && prev && (
                 <div className="flip__leaf flip__leaf--prev" style={{ animationDuration: `${TURN_MS}ms` }}>
-                  <div className="flip__face flip__face--front"><Face page={l} decorative /></div>
+                  <div className="flip__face flip__face--front">{l && <Face page={l} decorative />}</div>
                   <div className="flip__face flip__face--back"><Face page={prev[1]} decorative /></div>
                 </div>
               )}
@@ -139,7 +145,7 @@ export function BookFlip({
 
             <div className="flip__controls">
               <button type="button" onClick={() => go("prev")} disabled={i === 0 || !!turning} aria-label="Previous spread">←</button>
-              <span>{l.no && r.no ? `Pages ${l.no}–${r.no} · ` : ""}{i + 1} of {spreads.length}</span>
+              <span>{!l ? "Cover · " : l.no && r.no ? `Pages ${l.no}–${r.no} · ` : ""}{i + 1} of {spreads.length}</span>
               <button type="button" onClick={() => go("next")} disabled={i === spreads.length - 1 || !!turning} aria-label="Next spread">→</button>
             </div>
             <div className="flip__foot">

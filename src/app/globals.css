@@ -3498,9 +3498,12 @@ select.add-input option { background: #111; }
   aspect-ratio: calc(2 * var(--page-ratio, 1)); perspective: 2400px;
   box-shadow: 0 40px 90px -20px rgba(0,0,0,0.8);
 }
+.flip__spread { transition: transform .7s cubic-bezier(.45,.05,.35,1), box-shadow .3s; }
+.flip__spread--closed { transform: translateX(-25%); box-shadow: none; }
+.flip__spread--closed .flip__page--right { box-shadow: 0 40px 90px -20px rgba(0,0,0,0.8); }
 .flip__page, .flip__face { background: #f3eee4; overflow: hidden; }
 .flip__page--left, .flip__face--back { box-shadow: inset -24px 0 30px -24px rgba(0,0,0,0.35); }
-.flip__page--right { box-shadow: inset 24px 0 30px -24px rgba(0,0,0,0.35); }
+.flip__spread:not(.flip__spread--closed) .flip__page--right { box-shadow: inset 24px 0 30px -24px rgba(0,0,0,0.35); }
 .flip__page img, .flip__face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .flip__leaf {
   position: absolute; top: 0; bottom: 0; width: 50%;
@@ -3534,7 +3537,7 @@ select.add-input option { background: #111; }
   background: var(--gold); color: #14110c;
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
 }
-@media (prefers-reduced-motion: reduce) { .flip__leaf { animation-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .flip__spread { transition: none; } .flip__leaf { animation-duration: 1ms !important; } }
 
 /* "A statement from Robert" — click-to-open note on the photographer stripe. */
 .bobnote__trigger {
@@ -4776,6 +4779,17 @@ body:has(.route--book) .nav__cta { display: none; }
 .bookfacts { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 7vw, 110px) var(--col-pad); }
 .bookfacts__list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 48px; }
 .bookfacts__list li { font-family: var(--serif); font-size: 20px; color: var(--bone-95); padding: 16px 0; border-top: 1px solid var(--rule); }
+.bookfacts__about { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 80px); margin: 28px 0 44px; }
+.bookfacts__about .bob__p { font-size: 19px; color: var(--bone-85); margin-bottom: 18px; }
+.bookfacts__quote { margin: 0; padding-left: clamp(20px, 2.4vw, 34px); border-left: 1px solid var(--gold); }
+.bookfacts__quote p { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.35; color: var(--bone-95); margin: 0 0 16px; }
+.bookfacts__quote cite { font-family: var(--mono); font-style: normal; font-size: 12px; color: var(--bone-70); }
+.bookfacts h3.toc__status { margin: 0; font-weight: 400; }
+.bookfacts .bookfacts__list { margin-top: 16px; }
+.bob--face .bob__media img { object-position: 74% center; }
+.bob--face .bob__p { margin-bottom: 18px; }
+.bob--face .btn { margin-top: 10px; }
+@media (max-width: 720px) { .bookfacts__about { grid-template-columns: 1fr; } }
 .morebooks { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 5vw, 80px) var(--col-pad) clamp(80px, 9vw, 140px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); }
 .morebooks__head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
 .morebooks__head a { font-family: var(--mono); font-size: 12px; color: var(--gold); }

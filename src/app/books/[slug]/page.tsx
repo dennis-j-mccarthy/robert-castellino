@@ -78,10 +78,35 @@ export default async function BoulderBookPage({ params }: Props) {
       </div>
 
       <section className="bookfacts">
-        <span className="kicker kicker--gold">— In the book</span>
+        <span className="kicker kicker--gold">— About the book</span>
         <h2 className="bob__title">{book.insideTitle}</h2>
         <p className="bob__lede">{book.insideLede}</p>
+        <div className="bookfacts__about">
+          <div>{book.about.map((t) => <p key={t} className="bob__p">{t}</p>)}</div>
+          <blockquote className="bookfacts__quote">
+            <p>&ldquo;{book.quote.text}&rdquo;</p>
+            <cite>{book.quote.by}</cite>
+          </blockquote>
+        </div>
+        <h3 className="toc__status">Chapters</h3>
         <ul className="bookfacts__list">{book.inside.map((s) => <li key={s}>{s}</li>)}</ul>
+      </section>
+
+      <section className="bob bob--face">
+        <div className="bob__media">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/books/robert-castellino.jpg" alt="Robert Castellino with his camera" loading="lazy" />
+        </div>
+        <div className="bob__copy">
+          <span className="kicker kicker--gold">— About Robert</span>
+          <h2 className="bob__title">Robert <em>Castellino.</em></h2>
+          <p className="bob__lede">
+            Robert has photographed Boulder, Colorado and the West since 1985. A workshop in 1991 with{" "}
+            <em>National Geographic</em> photographer Sam Abell changed the way he sees.
+          </p>
+          {book.robert.map((t) => <p key={t} className="bob__p">{t}</p>)}
+          <Link href="/about" className="btn btn--ghost">More about Robert</Link>
+        </div>
       </section>
 
       <section className="morebooks">
