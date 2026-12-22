@@ -47,7 +47,9 @@ export async function POST(req: Request) {
     await prisma.subscriber.upsert({
       where: { email },
       create: { email, source, ipHash, userAgent },
-      update: { active: true },
+      // Asking about a particular book is worth knowing even from someone
+      // already on the list, so it replaces their earlier source.
+      update: source.startsWith("book-") ? { active: true, source } : { active: true },
     });
     return NextResponse.json({ ok: true, stored: true });
   } catch (err) {

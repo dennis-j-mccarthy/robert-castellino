@@ -3470,7 +3470,8 @@ select.add-input option { background: #111; }
 .offer-card .book__signed { margin-bottom: 6px; }
 .offer-card__note { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; color: var(--bone-70); margin: 0; }
 @media (max-width: 980px) {
-  .book--landing { padding-top: calc(var(--promo-h, 0px) + 150px); }
+  /* .book--landing sets its own columns above, so the one-column rule for .book needs repeating here. */
+  .book--landing { grid-template-columns: minmax(0, 1fr); padding-top: calc(var(--promo-h, 0px) + 150px); }
 }
 
 /* "Flip through the book" viewer. */
@@ -3494,12 +3495,15 @@ select.add-input option { background: #111; }
 .flip__stage { position: relative; width: min(1100px, 100%); }
 .flip__spread {
   position: relative; display: grid; grid-template-columns: 1fr 1fr;
-  aspect-ratio: 2 / 1; perspective: 2400px;
+  aspect-ratio: calc(2 * var(--page-ratio, 1)); perspective: 2400px;
   box-shadow: 0 40px 90px -20px rgba(0,0,0,0.8);
 }
+.flip__spread { transition: transform .7s cubic-bezier(.45,.05,.35,1), box-shadow .3s; }
+.flip__spread--closed { transform: translateX(-25%); box-shadow: none; }
+.flip__spread--closed .flip__page--right { box-shadow: 0 40px 90px -20px rgba(0,0,0,0.8); }
 .flip__page, .flip__face { background: #f3eee4; overflow: hidden; }
 .flip__page--left, .flip__face--back { box-shadow: inset -24px 0 30px -24px rgba(0,0,0,0.35); }
-.flip__page--right { box-shadow: inset 24px 0 30px -24px rgba(0,0,0,0.35); }
+.flip__spread:not(.flip__spread--closed) .flip__page--right { box-shadow: inset 24px 0 30px -24px rgba(0,0,0,0.35); }
 .flip__page img, .flip__face img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .flip__leaf {
   position: absolute; top: 0; bottom: 0; width: 50%;
@@ -3523,7 +3527,7 @@ select.add-input option { background: #111; }
 }
 .flip__controls button:disabled { opacity: 0.3; cursor: default; }
 .flip__close { position: absolute; top: -56px; right: 0; }
-.flip__stage { width: min(1100px, 100%, calc((100vh - 220px) * 2)); }
+.flip__stage { width: min(1100px, 100%, calc((100vh - 220px) * 2 * var(--page-ratio, 1))); }
 .flip__foot {
   display: flex; align-items: center; justify-content: center; gap: 18px; flex-wrap: wrap; margin-top: 14px;
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; color: var(--bone-95);
@@ -3533,7 +3537,7 @@ select.add-input option { background: #111; }
   background: var(--gold); color: #14110c;
   font-family: var(--mono); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase;
 }
-@media (prefers-reduced-motion: reduce) { .flip__leaf { animation-duration: 1ms !important; } }
+@media (prefers-reduced-motion: reduce) { .flip__spread { transition: none; } .flip__leaf { animation-duration: 1ms !important; } }
 
 /* "A statement from Robert" — click-to-open note on the photographer stripe. */
 .bobnote__trigger {
@@ -4733,3 +4737,62 @@ body:has(.route--book) .nav__cta { display: none; }
   .book--pricefirst { padding-top: calc(var(--promo-h, 0px) + 112px); }
   .book--pricefirst .book__title { font-size: clamp(34px, 9vw, 44px); margin: 14px 0 14px; }
 }
+
+/* ============================================================
+   BOOKS — contents page and the Boulder book landing pages
+============================================================ */
+.toc { max-width: 1180px; margin: 0 auto; padding: 0 var(--col-pad) clamp(80px, 9vw, 140px); list-style: none; }
+.toc__item {
+  display: grid; grid-template-columns: 56px 220px 1fr; gap: clamp(24px, 4vw, 64px); align-items: center;
+  padding: clamp(32px, 4vw, 56px) 0; border-top: 1px solid var(--rule);
+}
+.toc__item:last-child { border-bottom: 1px solid var(--rule); }
+.toc__num { font-family: var(--serif); font-style: italic; font-size: 34px; color: var(--gold); }
+.toc__cover img {
+  width: 100%; height: auto; display: block;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,0.8), 0 0 0 1px rgba(255,255,255,0.06);
+  transition: transform .5s var(--ease);
+}
+.toc__cover:hover img { transform: translateY(-4px); }
+.toc__title { font-family: var(--serif); font-weight: 300; font-size: clamp(30px, 3.6vw, 50px); line-height: 1.05; margin: 0 0 12px; color: var(--bone-95); }
+.toc__title em { color: var(--ember); }
+.toc__title a { color: inherit; text-decoration: none; }
+.toc__deck { font-family: var(--serif); font-size: 18px; line-height: 1.5; color: var(--bone-85); margin: 0 0 20px; max-width: 560px; }
+.toc__foot { display: flex; align-items: center; flex-wrap: wrap; gap: 18px; }
+.toc__status { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--bone-70); }
+@media (max-width: 720px) {
+  .toc__item { grid-template-columns: 110px 1fr; gap: 20px; align-items: start; }
+  .toc__num { grid-column: 1 / -1; font-size: 26px; }
+}
+
+/* The cover's glow and tilt reach past a phone's edge; don't let them make the page scroll sideways. */
+.route--book { overflow-x: clip; }
+.book--boulder .book__specs { column-gap: 24px; }
+/* On phones the Boulder pages open on the cover and the "Look inside" button. */
+@media (max-width: 980px) {
+  .book--boulder .book__art { order: 0; }
+  .book--boulder .book__cover { max-width: min(78%, 420px); }
+}
+.interest { width: 100%; display: flex; flex-direction: column; gap: 12px; margin: 10px 0 14px; }
+.interest .btn { justify-content: center; }
+.offer-card__lede { font-family: var(--serif); font-size: 19px; line-height: 1.45; color: var(--bone-95); margin: 10px 0 0; }
+.bookfacts { max-width: 1180px; margin: 0 auto; padding: clamp(56px, 7vw, 110px) var(--col-pad); }
+.bookfacts__list { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 48px; }
+.bookfacts__list li { font-family: var(--serif); font-size: 20px; color: var(--bone-95); padding: 16px 0; border-top: 1px solid var(--rule); }
+.bookfacts__about { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(28px, 5vw, 80px); margin: 28px 0 44px; }
+.bookfacts__about .bob__p { font-size: 19px; color: var(--bone-85); margin-bottom: 18px; }
+.bookfacts__quote { margin: 0; padding-left: clamp(20px, 2.4vw, 34px); border-left: 1px solid var(--gold); }
+.bookfacts__quote p { font-family: var(--serif); font-style: italic; font-size: clamp(22px, 2.1vw, 28px); line-height: 1.35; color: var(--bone-95); margin: 0 0 16px; }
+.bookfacts__quote cite { font-family: var(--mono); font-style: normal; font-size: 12px; color: var(--bone-70); }
+.bookfacts h3.toc__status { margin: 0; font-weight: 400; }
+.bookfacts .bookfacts__list { margin-top: 16px; }
+.bob--face .bob__media img { object-position: 74% center; }
+.bob--face .bob__p { margin-bottom: 18px; }
+.bob--face .btn { margin-top: 10px; }
+@media (max-width: 720px) { .bookfacts__about { grid-template-columns: 1fr; } }
+.morebooks { max-width: 1180px; margin: 0 auto; padding: clamp(40px, 5vw, 80px) var(--col-pad) clamp(80px, 9vw, 140px); display: grid; grid-template-columns: 1fr 1fr; gap: clamp(24px, 4vw, 56px); }
+.morebooks__head { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+.morebooks__head a { font-family: var(--mono); font-size: 12px; color: var(--gold); }
+.morebooks__card { display: grid; grid-template-columns: 120px 1fr; gap: 22px; align-items: center; color: var(--bone-95); text-decoration: none; font-family: var(--serif); font-size: 21px; line-height: 1.25; }
+.morebooks__card img { width: 100%; height: auto; display: block; }
+@media (max-width: 720px) { .morebooks { grid-template-columns: 1fr; } }
