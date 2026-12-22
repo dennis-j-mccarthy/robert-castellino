@@ -9,7 +9,7 @@ const links = [
   { href: "/about", label: "About" },
   { href: "/timeline", label: "Timeline" },
   { href: "/gallery", label: "Gallery" },
-  { href: "/book", label: "The Book" },
+  { href: "/books", label: "Books" },
   { href: "/musings", label: "Musings" },
   { href: "/contact", label: "Contact" },
 ];
@@ -27,6 +27,7 @@ export function Nav() {
 
   const isActive = (href: string) => {
     if (href === "/") return pathname === "/";
+    if (href === "/books" && pathname === "/book") return true;
     return pathname === href || pathname.startsWith(href + "/");
   };
 

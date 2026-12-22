@@ -1,20 +1,62 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
+
+export type FlipPage = {
+  src: string;
+  /** Shown under the pages, e.g. "7". Leave out for photographs that aren't whole pages. */
+  no?: number;
+  alt?: string;
+  /** With a caption the image is laid out as a plate on the page instead of filling it. */
+  caption?: string;
+};
+export type FlipSpread = [FlipPage, FlipPage];
 
 // A look inside the real book: 15 two-page spreads rendered from the print PDF
 // (resources/colorado-life-and-light-book.pdf, kept local) into
 // public/book-preview. A preview only — about a quarter of the book.
-const SPREADS: [number, number][] = [
-  [7, 8], [9, 10], [11, 12], [23, 24], [29, 30], [37, 38], [43, 44], [53, 54],
-  [63, 64], [73, 74], [79, 80], [87, 88], [97, 98], [111, 112], [113, 114],
-];
-const src = (n: number) => `/book-preview/p${String(n).padStart(3, "0")}.jpg`;
+const COLORADO_SPREADS: FlipSpread[] = (
+  [
+    [7, 8], [9, 10], [11, 12], [23, 24], [29, 30], [37, 38], [43, 44], [53, 54],
+    [63, 64], [73, 74], [79, 80], [87, 88], [97, 98], [111, 112], [113, 114],
+  ] as [number, number][]
+).map(([l, r]) => [coloradoPage(l), coloradoPage(r)]);
+
+function coloradoPage(n: number): FlipPage {
+  return { src: `/book-preview/p${String(n).padStart(3, "0")}.jpg`, no: n };
+}
+
+function Face({ page, decorative }: { page: FlipPage; decorative?: boolean }) {
+  const alt = decorative ? "" : page.alt ?? page.caption ?? `Page ${page.no}`;
+  /* eslint-disable @next/next/no-img-element */
+  if (!page.caption) return <img src={page.src} alt={alt} />;
+  return (
+    <figure className="flip__plate">
+      <img src={page.src} alt={alt} />
+      <figcaption>{page.caption}</figcaption>
+    </figure>
+  );
+  /* eslint-enable @next/next/no-img-element */
+}
 
 const TURN_MS = 700;
 
-export function BookFlip() {
+export function BookFlip({
+  spreads = COLORADO_SPREADS,
+  pageRatio = 1,
+  note = "A 30-page preview of the book.",
+  orderLabel = "Order a signed copy",
+  focusSelector = ".offer-card__cta",
+}: {
+  spreads?: FlipSpread[];
+  /** Page width ÷ height. */
+  pageRatio?: number;
+  note?: string;
+  orderLabel?: string;
+  /** What gets focus in the offer card when the reader is done looking. */
+  focusSelector?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [i, setI] = useState(0);
   const [turning, setTurning] = useState<null | "next" | "prev">(null);
@@ -23,14 +65,14 @@ export function BookFlip() {
     (dir: "next" | "prev") => {
       if (turning) return;
       const to = dir === "next" ? i + 1 : i - 1;
-      if (to < 0 || to >= SPREADS.length) return;
+      if (to < 0 || to >= spreads.length) return;
       setTurning(dir);
       window.setTimeout(() => {
         setI(to);
         setTurning(null);
       }, TURN_MS);
     },
-    [i, turning],
+    [i, turning, spreads],
   );
 
   useEffect(() => {
@@ -52,14 +94,14 @@ export function BookFlip() {
   // Warm the cache for the neighbouring spreads so a turn never shows a blank page.
   useEffect(() => {
     if (!open) return;
-    for (const s of [SPREADS[i + 1], SPREADS[i - 1]]) {
-      if (s) s.forEach((n) => { new Image().src = src(n); });
+    for (const s of [spreads[i + 1], spreads[i - 1]]) {
+      if (s) s.forEach((p) => { new Image().src = p.src; });
     }
-  }, [open, i]);
+  }, [open, i, spreads]);
 
-  const [l, r] = SPREADS[i];
-  const next = SPREADS[i + 1];
-  const prev = SPREADS[i - 1];
+  const [l, r] = spreads[i];
+  const next = spreads[i + 1];
+  const prev = spreads[i - 1];
   // What sits underneath the turning leaf.
   const leftUnder = turning === "prev" && prev ? prev[0] : l;
   const rightUnder = turning === "next" && next ? next[1] : r;
@@ -70,7 +112,7 @@ export function BookFlip() {
 
   function order() {
     setOpen(false);
-    document.querySelector<HTMLButtonElement>(".offer-card__cta")?.focus();
+    document.querySelector<HTMLElement>(focusSelector)?.focus({ preventScroll: true });
     document.querySelector(".offer-card")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
@@ -86,35 +128,33 @@ export function BookFlip() {
 
       {open && createPortal(
         <div className="flip" role="dialog" aria-modal="true" aria-label="Look inside the book" onClick={close}>
-          <div className="flip__stage" onClick={(e) => e.stopPropagation()}>
-            {/* eslint-disable @next/next/no-img-element */}
+          <div className="flip__stage" style={{ "--page-ratio": pageRatio } as CSSProperties} onClick={(e) => e.stopPropagation()}>
             <div className="flip__spread">
-              <div className="flip__page flip__page--left"><img src={src(leftUnder)} alt={`Page ${leftUnder}`} /></div>
-              <div className="flip__page flip__page--right"><img src={src(rightUnder)} alt={`Page ${rightUnder}`} /></div>
+              <div className="flip__page flip__page--left"><Face page={leftUnder} /></div>
+              <div className="flip__page flip__page--right"><Face page={rightUnder} /></div>
 
               {turning === "next" && next && (
                 <div className="flip__leaf flip__leaf--next" style={{ animationDuration: `${TURN_MS}ms` }}>
-                  <div className="flip__face flip__face--front"><img src={src(r)} alt="" /></div>
-                  <div className="flip__face flip__face--back"><img src={src(next[0])} alt="" /></div>
+                  <div className="flip__face flip__face--front"><Face page={r} decorative /></div>
+                  <div className="flip__face flip__face--back"><Face page={next[0]} decorative /></div>
                 </div>
               )}
               {turning === "prev" && prev && (
                 <div className="flip__leaf flip__leaf--prev" style={{ animationDuration: `${TURN_MS}ms` }}>
-                  <div className="flip__face flip__face--front"><img src={src(l)} alt="" /></div>
-                  <div className="flip__face flip__face--back"><img src={src(prev[1])} alt="" /></div>
+                  <div className="flip__face flip__face--front"><Face page={l} decorative /></div>
+                  <div className="flip__face flip__face--back"><Face page={prev[1]} decorative /></div>
                 </div>
               )}
             </div>
-            {/* eslint-enable @next/next/no-img-element */}
 
             <div className="flip__controls">
               <button type="button" onClick={() => go("prev")} disabled={i === 0 || !!turning} aria-label="Previous spread">←</button>
-              <span>Pages {l}–{r} · {i + 1} of {SPREADS.length}</span>
-              <button type="button" onClick={() => go("next")} disabled={i === SPREADS.length - 1 || !!turning} aria-label="Next spread">→</button>
+              <span>{l.no && r.no ? `Pages ${l.no}–${r.no} · ` : ""}{i + 1} of {spreads.length}</span>
+              <button type="button" onClick={() => go("next")} disabled={i === spreads.length - 1 || !!turning} aria-label="Next spread">→</button>
             </div>
             <div className="flip__foot">
-              <span>A 30-page preview of the book.</span>
-              <button type="button" className="flip__order" onClick={order}>Order a signed copy</button>
+              <span>{note}</span>
+              <button type="button" className="flip__order" onClick={order}>{orderLabel}</button>
             </div>
             <button type="button" className="flip__close" onClick={close} aria-label="Close">×</button>
           </div>
